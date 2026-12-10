@@ -40,12 +40,32 @@ Evaluated against Michael Bommarito's **L0–L4 legal formalization taxonomy** (
 | `Usmca/Chapter31_DisputeSettlement.lean` | Chapter 31 (State-to-State Dispute Settlement & Equivalent-Effect Retaliation) | 10 | `retaliation_bounded_by_harm`, `retaliation_bounded_by_proposal`, `retaliation_zero_if_compliant`, `retaliation_zero_if_no_breach`, `retaliation_zero_if_invalid_panel`, `proposed_within_harm_fully_authorized`, `excessive_retaliation_capped_at_harm`, `total_dispute_timeline_bounds`, `perishable_goods_max_timeline_255`, `authorized_retaliation_pos_iff` |
 | `Usmca/Chapter34_Review2026.lean` | Chapter 34, Art. 34.7 (2026 Joint Review & 16-Year Sunset Clause) | 8 | `unanimous_2026_extends_to_2042`, `single_dissent_2026_locks_annual_review`, `terminated_is_absorbing`, `annual_review_without_unanimity_reaches_sunset`, `no_unanimity_2026_to_2035_guarantees_2036_termination`, `late_unanimity_rescues_before_sunset` |
 
+## Kernel TCB Audit (`#print axioms`)
+
+Running `lake env lean Usmca/VerifyAxioms.lean` produces the following verbatim Lean 4.36.0 kernel output — **zero `sorryAx`, zero `Lean.ofReduceBool`, zero `Lean.trustCompiler`, zero custom axioms**:
+
+```text
+'Usmca.Chapter4.preferential_zero_tariff_iff' depends on axioms: [propext, Quot.sound]
+'Usmca.Chapter4.classification_cliff_42_lvc' does not depend on any axioms
+'Usmca.Chapter14.us_canada_post_legacy_isds_eliminated' depends on axioms: [propext, Quot.sound]
+'Usmca.Chapter14.annex14E_bypasses_30_month_exhaustion' depends on axioms: [propext, Quot.sound]
+'Usmca.Chapter19.compliant_iff_no_violations' depends on axioms: [propext]
+'Usmca.Chapter19.forced_localization_strict_violation' depends on axioms: [propext]
+'Usmca.Chapter23.timely_remediation_blocks_suspension' depends on axioms: [propext]
+'Usmca.Chapter23.border_block_iff_repeat_unremediated' depends on axioms: [propext, Quot.sound]
+'Usmca.Chapter31.retaliation_bounded_by_harm' depends on axioms: [propext]
+'Usmca.Chapter31.excessive_retaliation_capped_at_harm' depends on axioms: [propext, Quot.sound]
+'Usmca.Chapter34.unanimous_2026_extends_to_2042' depends on axioms: [propext]
+'Usmca.Chapter34.no_unanimity_2026_to_2035_guarantees_2036_termination' depends on axioms: [propext, Quot.sound]
+```
+
 ## Verify Locally
 
 ```bash
 lake clean && lake build
+lake env lean Usmca/VerifyAxioms.lean
 ```
 
 ## License
 
-MIT License. Copyright (c) 2026 santiberis / Paramant.
+MIT License. Copyright (c) 2026 santiberis.
