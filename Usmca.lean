@@ -1,3 +1,6 @@
 import Usmca.Chapter4_AutoOrigin
+import Usmca.Chapter14_Investment
 import Usmca.Chapter19_DigitalTrade
+import Usmca.Chapter23_RapidResponseLabor
+import Usmca.Chapter31_DisputeSettlement
 import Usmca.Chapter34_Review2026

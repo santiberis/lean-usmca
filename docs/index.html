@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>lean-usmca — USMCA 2026 Tariff Cliff &amp; Sunset Simulator</title>
+<title>lean-usmca v1.0 — Full USMCA / T-MEC 2026 Treaty Enforcement Engine</title>
 <style>
   :root {
     --bg: #0b0f17;
@@ -35,7 +35,7 @@
   }
 
   .container {
-    max-width: 1120px;
+    max-width: 1160px;
     margin: 0 auto;
     padding: 28px 20px 64px;
   }
@@ -102,9 +102,9 @@
     background: var(--surface);
     color: var(--muted);
     border: 1px solid var(--border);
-    padding: 10px 16px;
+    padding: 10px 15px;
     border-radius: 8px;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.15s ease;
@@ -128,6 +128,11 @@
     display: grid;
     grid-template-columns: 1.15fr 0.85fr;
     gap: 20px;
+  }
+
+  .stack-gap {
+    display: grid;
+    gap: 24px;
   }
 
   @media (max-width: 860px) {
@@ -180,16 +185,20 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
+  }
+
+  .seg-control.cols-4 {
+    grid-template-columns: repeat(4, 1fr);
   }
 
   .seg-btn {
     background: var(--surface-2);
     border: 1px solid var(--border);
     color: var(--muted);
-    padding: 10px 12px;
+    padding: 9px 10px;
     border-radius: 8px;
-    font-size: 0.88rem;
+    font-size: 0.84rem;
     font-weight: 600;
     cursor: pointer;
     text-align: center;
@@ -199,6 +208,32 @@
     background: var(--accent-dim);
     color: var(--accent);
     border-color: var(--accent);
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .field-group label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+
+  select, input[type="number"] {
+    width: 100%;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-family: var(--mono);
+    font-size: 0.84rem;
   }
 
   .slider-group {
@@ -213,9 +248,7 @@
     font-size: 0.88rem;
   }
 
-  .slider-label {
-    font-weight: 600;
-  }
+  .slider-label { font-weight: 600; }
 
   .slider-threshold {
     font-family: var(--mono);
@@ -262,11 +295,12 @@
   }
 
   .tariff-rate {
-    font-size: 2.3rem;
+    font-size: 1.95rem;
     font-weight: 800;
     letter-spacing: -0.03em;
     font-family: var(--mono);
-    line-height: 1.1;
+    line-height: 1.15;
+    word-break: break-word;
   }
 
   .tariff-hero.ok .tariff-rate { color: var(--green); }
@@ -274,7 +308,7 @@
   .tariff-hero.danger .tariff-rate { color: var(--red); }
 
   .tariff-meta {
-    font-size: 0.86rem;
+    font-size: 0.85rem;
     color: var(--text);
     margin-top: 6px;
   }
@@ -292,8 +326,9 @@
     padding: 8px 12px;
     border-radius: 8px;
     background: var(--surface-2);
-    font-size: 0.84rem;
+    font-size: 0.83rem;
     border: 1px solid var(--border);
+    gap: 8px;
   }
 
   .pill {
@@ -302,6 +337,7 @@
     font-weight: 700;
     padding: 2px 8px;
     border-radius: 999px;
+    white-space: nowrap;
   }
 
   .pill.pass { background: var(--green-bg); color: var(--green); }
@@ -355,20 +391,19 @@
     border-radius: 8px;
     padding: 12px;
     font-family: var(--mono);
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     color: #c9d8f0;
     overflow-x: auto;
     margin-top: 12px;
     line-height: 1.45;
   }
 
-  /* Chapter 19 toggles */
   .toggle-card {
     background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 14px;
-    margin-bottom: 12px;
+    padding: 13px;
+    margin-bottom: 11px;
   }
 
   .toggle-row {
@@ -380,18 +415,18 @@
 
   .toggle-title {
     font-weight: 650;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
   }
 
   .toggle-art {
     font-family: var(--mono);
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     color: var(--accent);
     margin-right: 6px;
   }
 
   .toggle-desc {
-    font-size: 0.8rem;
+    font-size: 0.79rem;
     color: var(--muted);
     margin-top: 3px;
   }
@@ -404,7 +439,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    font-size: 0.82rem;
+    font-size: 0.81rem;
     color: var(--muted);
   }
 
@@ -447,7 +482,7 @@
   .party-row {
     display: flex;
     gap: 8px;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
 
   .party-btn {
@@ -468,7 +503,6 @@
     border-color: var(--accent);
   }
 
-  /* Chapter 34 table */
   .timeline-table {
     width: 100%;
     border-collapse: collapse;
@@ -478,14 +512,14 @@
 
   .timeline-table th,
   .timeline-table td {
-    padding: 10px 8px;
+    padding: 9px 8px;
     border-bottom: 1px solid var(--border);
     text-align: left;
   }
 
   .timeline-table th {
     color: var(--muted);
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
@@ -518,11 +552,6 @@
     cursor: not-allowed;
   }
 
-  .phase-code {
-    font-family: var(--mono);
-    font-size: 0.78rem;
-  }
-
   .row-dim { opacity: 0.55; }
 
   footer {
@@ -547,20 +576,22 @@
 <div class="container">
   <header>
     <div class="title-block">
-      <h1><span>lean-usmca</span> — USMCA 2026 Tariff Cliff &amp; Sunset Simulator</h1>
-      <p>Interactive simulator backed 1-to-1 by machine-checked Lean 4.36.0 proofs of USMCA / T-MEC Chapters 4, 19, and 34.</p>
+      <h1><span>lean-usmca v1.0</span> &mdash; USMCA / T-MEC 2026 Treaty Enforcement Engine</h1>
+      <p>5-Tab Interactive Simulator backed 1-to-1 by 59 machine-checked Lean 4.36.0 theorems across Chapters 4, 14, 19, 23, 31, and 34.</p>
     </div>
     <div class="badges">
-      <span class="badge verified">Lean 4.36.0 Kernel Verified</span>
+      <span class="badge verified">59 Lean 4.36.0 Theorems</span>
       <span class="badge">Zero Mathlib &middot; Zero sorry</span>
       <span class="badge">MIT License</span>
     </div>
   </header>
 
   <nav class="tabs" role="tablist">
-    <button class="tab-btn active" data-tab="ch4" role="tab" aria-selected="true">1. Ch. 4 Auto Tariff Cliff</button>
-    <button class="tab-btn" data-tab="ch19" role="tab" aria-selected="false">2. Ch. 19 Digital Trade</button>
-    <button class="tab-btn" data-tab="ch34" role="tab" aria-selected="false">3. Art. 34.7 2026 Review &amp; Sunset</button>
+    <button class="tab-btn active" data-tab="ch4" role="tab" aria-selected="true">1. Ch. 4 Auto Origin</button>
+    <button class="tab-btn" data-tab="ch14" role="tab" aria-selected="false">2. Ch. 14 Investment / Energy</button>
+    <button class="tab-btn" data-tab="ch19" role="tab" aria-selected="false">3. Ch. 19 Digital Trade</button>
+    <button class="tab-btn" data-tab="ch23" role="tab" aria-selected="false">4. Ch. 23 RRM Labor</button>
+    <button class="tab-btn" data-tab="ch3134" role="tab" aria-selected="false">5. Ch. 31/34 Disputes &amp; 2036 Sunset</button>
   </nav>
 
   <!-- ==================== TAB 1: CHAPTER 4 ==================== -->
@@ -646,7 +677,120 @@
     </div>
   </section>
 
-  <!-- ==================== TAB 2: CHAPTER 19 ==================== -->
+  <!-- ==================== TAB 2: CHAPTER 14 ==================== -->
+  <section id="tab-ch14" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>ISDS Jurisdiction &amp; Annex 14-E Covered Contracts (Chapter 14)</h2>
+        <p class="subtitle">Evaluate legacy NAFTA sunset (July 1, 2023), US&ndash;Canada ISDS elimination, 30-month domestic exhaustion (Annex 14-D), and Annex 14-E energy/infrastructure fast-track.</p>
+
+        <div class="presets">
+          <button class="preset-btn" data-ch14="annex14e-oil">Annex 14-E Oil &amp; Gas (0 mo Bypass)</button>
+          <button class="preset-btn" data-ch14="annex14d-blocked">US&ndash;MX General (18 mo Blocked)</button>
+          <button class="preset-btn" data-ch14="annex14d-ok">US&ndash;MX General (30 mo Cleared)</button>
+          <button class="preset-btn" data-ch14="us-ca-eliminated">US&ndash;CA Post-2023 Eliminated</button>
+          <button class="preset-btn" data-ch14="legacy-2022">Legacy NAFTA Pre-July 2023</button>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label for="ch14-investor">Investor Home Party</label>
+            <select id="ch14-investor">
+              <option value="US" selected>.US (United States)</option>
+              <option value="MX">.MX (Mexico)</option>
+              <option value="CA">.CA (Canada)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="ch14-host">Host Party (Measure Enactor)</label>
+            <select id="ch14-host">
+              <option value="US">.US (United States)</option>
+              <option value="MX" selected>.MX (Mexico)</option>
+              <option value="CA">.CA (Canada)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label for="ch14-year">Claim Filing Year (Sunset: Jul 2023)</label>
+            <input type="number" id="ch14-year" min="2020" max="2036" value="2026">
+          </div>
+          <div class="field-group">
+            <label for="ch14-month">Claim Filing Month (1&ndash;12)</label>
+            <input type="number" id="ch14-month" min="1" max="12" value="7">
+          </div>
+        </div>
+
+        <div class="field-group" style="margin-bottom: 14px;">
+          <label for="ch14-sector">Investment Sector (Annex 14-E Privileged vs General)</label>
+          <select id="ch14-sector">
+            <option value="oilAndGas" selected>.oilAndGas (Annex 14-E Privileged)</option>
+            <option value="powerGeneration">.powerGeneration (Annex 14-E Privileged)</option>
+            <option value="telecommunications">.telecommunications (Annex 14-E Privileged)</option>
+            <option value="transportation">.transportation (Annex 14-E Privileged)</option>
+            <option value="infrastructure">.infrastructure (Annex 14-E Privileged)</option>
+            <option value="generalCommercial">.generalCommercial (Non-Privileged)</option>
+          </select>
+        </div>
+
+        <div class="toggle-card">
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-title"><span class="toggle-art">Annex 14-E</span>Covered Government Contract</div>
+              <div class="toggle-desc">Investor is party to a Covered Government Contract with Mexico in one of the 5 privileged sectors.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="ch14-contract" checked>
+              <span class="slider-switch safe-on"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="toggle-card">
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-title"><span class="toggle-art">Annex 14-C</span>Legacy NAFTA Investment</div>
+              <div class="toggle-desc">Investment established prior to July 1, 2020 (eligible only before July 1, 2023 sunset).</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="ch14-legacy">
+              <span class="slider-switch"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <div><span class="slider-label">Domestic Court Litigation Exhausted</span><span class="slider-threshold">Annex 14-D &ge; 30 months</span></div>
+            <span class="slider-value" id="val-ch14-months">0 mo</span>
+          </div>
+          <input type="range" id="in-ch14-months" min="0" max="48" step="1" value="0">
+        </div>
+
+        <pre class="lean-code" id="ch14-struct"></pre>
+      </div>
+
+      <div class="card">
+        <h2>ISDS Arbitral Jurisdiction Output</h2>
+        <p class="subtitle">Evaluated via <code>Usmca.Chapter14.evaluateJurisdiction</code></p>
+
+        <div class="tariff-hero ok" id="ch14-hero">
+          <div class="tariff-rate" id="ch14-status">.annex14EPrivileged</div>
+          <div class="tariff-meta" id="ch14-meta">Direct ISDS access granted &mdash; 30-month domestic litigation bypassed.</div>
+        </div>
+
+        <div class="pillar-list" id="ch14-checks"></div>
+
+        <div class="theorem-box">
+          <h3>Exact Lean 4 Theorems Triggered</h3>
+          <div id="ch14-theorems"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: CHAPTER 19 ==================== -->
   <section id="tab-ch19" class="tab-panel">
     <div class="grid-2">
       <div class="card">
@@ -747,55 +891,271 @@
     </div>
   </section>
 
-  <!-- ==================== TAB 3: CHAPTER 34 ==================== -->
-  <section id="tab-ch34" class="tab-panel">
+  <!-- ==================== TAB 4: CHAPTER 23 RRM LABOR ==================== -->
+  <section id="tab-ch23" class="tab-panel">
     <div class="grid-2">
       <div class="card">
-        <h2>2026 Joint Review &amp; 2036 Sunset State Machine (Art. 34.7)</h2>
-        <p class="subtitle">Toggle US, MX, and CA written confirmations year by year (2026&ndash;2035). Entry into force: July 1, 2020 (16-year term).</p>
+        <h2>Facility-Specific Rapid Response Labor Mechanism (Annex 31-A)</h2>
+        <p class="subtitle">Model covered Mexican facilities, Denial of Rights, 45-day Mexico review, remediation plans, 85-day panel determination, and tiered border remedies.</p>
 
         <div class="presets">
-          <button class="preset-btn" data-ch34="renew2026">2026 Unanimous Renewal (&rarr; 2042)</button>
-          <button class="preset-btn" data-ch34="sunset2036">10-Year Standoff (&rarr; Terminated 2036)</button>
-          <button class="preset-btn" data-ch34="rescue2031">2026 Dissent, 2031 Rescue (&rarr; 2047)</button>
-          <button class="preset-btn" data-ch34="rescue2035">2035 Last-Chance Rescue (&rarr; 2051)</button>
+          <button class="preset-btn" data-ch23="remediated">Timely Remediation (Blocked)</button>
+          <button class="preset-btn" data-ch23="offense1">1st Offense (Tariff Suspension)</button>
+          <button class="preset-btn" data-ch23="offense2">2nd Offense (+ Penalties)</button>
+          <button class="preset-btn" data-ch23="offense3">3rd / Repeat (BORDER BLOCK)</button>
+          <button class="preset-btn" data-ch23="late46">Late 46-Day Review Escalation</button>
         </div>
 
-        <table class="timeline-table">
-          <thead>
-            <tr>
-              <th>Review Year</th>
-              <th>US</th>
-              <th>MX</th>
-              <th>CA</th>
-              <th>Phase After Step</th>
-            </tr>
-          </thead>
-          <tbody id="ch34-tbody"></tbody>
-        </table>
+        <div class="field-row">
+          <div class="field-group">
+            <label for="ch23-sector">Facility Sector (Art. 31-A.15)</label>
+            <select id="ch23-sector">
+              <option value="manufacturedGoods" selected>.manufacturedGoods (Priority)</option>
+              <option value="services">.services (Priority)</option>
+              <option value="mining">.mining (Priority)</option>
+              <option value="nonPriority">.nonPriority (Exempt)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Prior Denial Determinations</label>
+            <div class="seg-control cols-4" style="margin-bottom: 0;">
+              <button class="seg-btn active" data-priors="0">0 (1st)</button>
+              <button class="seg-btn" data-priors="1">1 (2nd)</button>
+              <button class="seg-btn" data-priors="2">2 (3rd)</button>
+              <button class="seg-btn" data-priors="3">3+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toggle-card">
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-title"><span class="toggle-art">Art. 31-A.15</span>Facility Located in Mexico</div>
+              <div class="toggle-desc">Annex 31-A applies to covered facilities in Mexican territory.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="ch23-mx" checked>
+              <span class="slider-switch"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="toggle-card">
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-title"><span class="toggle-art">Art. 31-A.2</span>Denial of Freedom of Association</div>
+              <div class="toggle-desc">Interference with independent union formation or worker representation.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="ch23-foa" checked>
+              <span class="slider-switch danger-on"></span>
+            </label>
+          </div>
+          <div class="sub-toggle">
+            <span>Denial of Collective Bargaining Rights (<code>violatesCollectiveBargaining</code>)</span>
+            <label class="switch">
+              <input type="checkbox" id="ch23-cb">
+              <span class="slider-switch danger-on"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <div><span class="slider-label">Mexico Domestic Review Duration</span><span class="slider-threshold">Art. 31-A.4.2 &le; 45 days</span></div>
+            <span class="slider-value" id="val-ch23-days">40 days</span>
+          </div>
+          <input type="range" id="in-ch23-days" min="1" max="70" step="1" value="40">
+        </div>
+
+        <div class="toggle-card">
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-title"><span class="toggle-art">Art. 31-A.4</span>Remediation Plan Agreed &amp; Completed Timely</div>
+              <div class="toggle-desc">Timely completed remediation within 45 days strictly blocks tariff suspension.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="ch23-rem-agreed" checked>
+              <span class="slider-switch safe-on"></span>
+            </label>
+          </div>
+          <div class="sub-toggle">
+            <span>Completed Timely (<code>remediationCompletedTimely</code>)</span>
+            <label class="switch">
+              <input type="checkbox" id="ch23-rem-done" checked>
+              <span class="slider-switch safe-on"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="toggle-card">
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-title"><span class="toggle-art">85-Day Panel</span>Independent Panel Determines Denial of Rights</div>
+              <div class="toggle-desc">If unresolved after review, independent panel verifies &amp; decides within 85 days (130-day total ceiling).</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="ch23-panel" checked>
+              <span class="slider-switch danger-on"></span>
+            </label>
+          </div>
+        </div>
+
+        <pre class="lean-code" id="ch23-struct"></pre>
       </div>
 
       <div class="card">
-        <h2>Terminal Treaty State &amp; Theorems</h2>
-        <p class="subtitle">Evaluated via <code>Usmca.Chapter34.runSchedule initialState2026 votes</code></p>
+        <h2>RRM Enforcement Remedy &amp; Theorems</h2>
+        <p class="subtitle">Evaluated via <code>Usmca.Chapter23.rrmRemedy</code></p>
 
-        <div class="tariff-hero ok" id="ch34-hero">
-          <div class="tariff-rate" id="ch34-phase">.extended 2042</div>
-          <div class="tariff-meta" id="ch34-meta">Unanimous confirmation at the July 2026 Joint Review extends USMCA for 16 years.</div>
+        <div class="tariff-hero ok" id="ch23-hero">
+          <div class="tariff-rate" id="ch23-status">.none</div>
+          <div class="tariff-meta" id="ch23-meta">Preferential USMCA tariff treatment preserved.</div>
         </div>
+
+        <div class="pillar-list" id="ch23-checks"></div>
 
         <div class="theorem-box">
           <h3>Exact Lean 4 Theorems Triggered</h3>
-          <div id="ch34-theorems"></div>
+          <div id="ch23-theorems"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: CHAPTER 31 & CHAPTER 34 ==================== -->
+  <section id="tab-ch3134" class="tab-panel">
+    <div class="stack-gap">
+      <!-- CHAPTER 31 -->
+      <div class="grid-2">
+        <div class="card">
+          <h2>Chapter 31: State-to-State Dispute Settlement &amp; Retaliation Math</h2>
+          <p class="subtitle">Model Art. 31.4 consultations (30&ndash;75d), 5-member panel (Art. 31.9), 150d initial / 30d final report, 45d compliance, and equivalent-effect retaliation cap.</p>
+
+          <div class="presets">
+            <button class="preset-btn" data-ch31="capped">Over-Retaliation Capped at Harm</button>
+            <button class="preset-btn" data-ch31="proportional">Proportional Retaliation</button>
+            <button class="preset-btn" data-ch31="complied">45-Day Compliance ($0)</button>
+            <button class="preset-btn" data-ch31="perishable">Perishable Fast-Track (255d max)</button>
+          </div>
+
+          <div class="seg-control">
+            <button class="seg-btn active" id="ch31-cat-general" data-ch31cat="general">General Goods (Consult &le; 75d, Max 300d)</button>
+            <button class="seg-btn" id="ch31-cat-perish" data-ch31cat="perishable">Perishable Goods (Consult &le; 30d, Max 255d)</button>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="ch31-harm">Nullification / Impairment ($M USD)</label>
+              <input type="number" id="ch31-harm" min="0" max="5000" value="250">
+            </div>
+            <div class="field-group">
+              <label for="ch31-proposed">Proposed Retaliation ($M USD)</label>
+              <input type="number" id="ch31-proposed" min="0" max="5000" value="400">
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="ch31-consult">Consultation Days (30&ndash;75)</label>
+              <input type="number" id="ch31-consult" min="1" max="120" value="75">
+            </div>
+            <div class="field-group">
+              <label for="ch31-panel">Panel Members (Art. 31.9 = 5)</label>
+              <input type="number" id="ch31-panel" min="1" max="9" value="5">
+            </div>
+          </div>
+
+          <div class="toggle-card">
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-title"><span class="toggle-art">Art. 31.17</span>Final Panel Report Finds Breach</div>
+                <div class="toggle-desc">5-member panel determines measure is inconsistent with USMCA obligations.</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="ch31-breach" checked>
+                <span class="slider-switch danger-on"></span>
+              </label>
+            </div>
+            <div class="sub-toggle">
+              <span>Responding Party Complied Within 45-Day Window (<code>compliedWithin45Days</code>)</span>
+              <label class="switch">
+                <input type="checkbox" id="ch31-complied">
+                <span class="slider-switch safe-on"></span>
+              </label>
+            </div>
+          </div>
+
+          <pre class="lean-code" id="ch31-struct"></pre>
         </div>
 
-        <pre class="lean-code" id="ch34-trace"></pre>
+        <div class="card">
+          <h2>Authorized Retaliation &amp; Timeline Bounds</h2>
+          <p class="subtitle">Evaluated via <code>Usmca.Chapter31.authorizedRetaliationUSD</code></p>
+
+          <div class="tariff-hero warn" id="ch31-hero">
+            <div class="tariff-rate" id="ch31-rate">$250M USD</div>
+            <div class="tariff-meta" id="ch31-meta">Capped at equivalent-effect harm ceiling ($250M &le; $400M proposed).</div>
+          </div>
+
+          <div class="pillar-list" id="ch31-checks"></div>
+
+          <div class="theorem-box">
+            <h3>Exact Lean 4 Theorems Triggered</h3>
+            <div id="ch31-theorems"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAPTER 34 -->
+      <div class="grid-2">
+        <div class="card">
+          <h2>Chapter 34, Art. 34.7: 2026 Joint Review &amp; 2036 Sunset State Machine</h2>
+          <p class="subtitle">Toggle US, MX, and CA written confirmations year by year (2026&ndash;2035). Entry into force: July 1, 2020 (16-year term).</p>
+
+          <div class="presets">
+            <button class="preset-btn" data-ch34="renew2026">2026 Unanimous Renewal (&rarr; 2042)</button>
+            <button class="preset-btn" data-ch34="sunset2036">10-Year Standoff (&rarr; Terminated 2036)</button>
+            <button class="preset-btn" data-ch34="rescue2031">2026 Dissent, 2031 Rescue (&rarr; 2047)</button>
+            <button class="preset-btn" data-ch34="rescue2035">2035 Last-Chance Rescue (&rarr; 2051)</button>
+          </div>
+
+          <table class="timeline-table">
+            <thead>
+              <tr>
+                <th>Review Year</th>
+                <th>US</th>
+                <th>MX</th>
+                <th>CA</th>
+                <th>Phase After Step</th>
+              </tr>
+            </thead>
+            <tbody id="ch34-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Terminal Treaty State &amp; Theorems</h2>
+          <p class="subtitle">Evaluated via <code>Usmca.Chapter34.runSchedule initialState2026 votes</code></p>
+
+          <div class="tariff-hero ok" id="ch34-hero">
+            <div class="tariff-rate" id="ch34-phase">.extended 2042</div>
+            <div class="tariff-meta" id="ch34-meta">Unanimous confirmation at the July 2026 Joint Review extends USMCA for 16 years.</div>
+          </div>
+
+          <div class="theorem-box">
+            <h3>Exact Lean 4 Theorems Triggered</h3>
+            <div id="ch34-theorems"></div>
+          </div>
+
+          <pre class="lean-code" id="ch34-trace"></pre>
+        </div>
       </div>
     </div>
   </section>
 
   <footer>
-    <span>Source: <code>Usmca/Chapter4_AutoOrigin.lean</code> &middot; <code>Usmca/Chapter19_DigitalTrade.lean</code> &middot; <code>Usmca/Chapter34_Review2026.lean</code></span>
+    <span>Modules: <code>Chapter4_AutoOrigin</code> &middot; <code>Chapter14_Investment</code> &middot; <code>Chapter19_DigitalTrade</code> &middot; <code>Chapter23_RapidResponseLabor</code> &middot; <code>Chapter31_DisputeSettlement</code> &middot; <code>Chapter34_Review2026</code></span>
     <span>MIT License &copy; 2026 Santiago Beristain / Paramant</span>
   </footer>
 </div>
@@ -808,8 +1168,10 @@
   var tabButtons = document.querySelectorAll(".tab-btn");
   var tabPanels = {
     ch4: document.getElementById("tab-ch4"),
+    ch14: document.getElementById("tab-ch14"),
     ch19: document.getElementById("tab-ch19"),
-    ch34: document.getElementById("tab-ch34")
+    ch23: document.getElementById("tab-ch23"),
+    ch3134: document.getElementById("tab-ch3134")
   };
 
   tabButtons.forEach(function (btn) {
@@ -843,6 +1205,22 @@
     });
   }
 
+  function renderPillRows(container, rows) {
+    container.innerHTML = "";
+    rows.forEach(function (r) {
+      var row = document.createElement("div");
+      row.className = "pillar-row";
+      var left = document.createElement("span");
+      left.textContent = r.label;
+      var pill = document.createElement("span");
+      pill.className = "pill " + r.cls;
+      pill.textContent = r.tag;
+      row.appendChild(left);
+      row.appendChild(pill);
+      container.appendChild(row);
+    });
+  }
+
   // ==================== TAB 1: CHAPTER 4 ====================
   var ch4State = {
     vehicleClass: "passengerVehicle",
@@ -859,13 +1237,8 @@
   var inLvc = document.getElementById("in-lvc");
   var inWage = document.getElementById("in-wage");
 
-  function lvcThreshold(vc) {
-    return vc === "passengerVehicle" ? 40 : 45;
-  }
-
-  function mfnTariffBps(vc) {
-    return vc === "passengerVehicle" ? 250 : 2500;
-  }
+  function lvcThreshold(vc) { return vc === "passengerVehicle" ? 40 : 45; }
+  function mfnTariffBps(vc) { return vc === "passengerVehicle" ? 250 : 2500; }
 
   function qualifiesOrigin(s) {
     return (
@@ -932,132 +1305,39 @@
       metaEl.textContent = "2500 bps — U.S. MFN \"Chicken Tax\" Cliff (Non-Qualifying Light Truck)";
     }
 
-    var pillars = [
-      { label: "Art. 3 Regional Value Content (RVC)", val: s.rvcPct + "% / 75%", ok: s.rvcPct >= 75 },
-      { label: "Art. 6 North American Steel", val: s.steelPct + "% / 70%", ok: s.steelPct >= 70 },
-      { label: "Art. 6 North American Aluminum", val: s.aluminumPct + "% / 70%", ok: s.aluminumPct >= 70 },
-      { label: "Art. 7 Labor Value Content (LVC)", val: s.lvcPct + "% / " + lvcMin + "%", ok: s.lvcPct >= lvcMin },
-      { label: "Art. 7 High-Wage Base Rate", val: formatDollars(s.avgHourlyWageCents) + " / $16.00/hr", ok: s.avgHourlyWageCents >= 1600 }
-    ];
-
-    var pillarsEl = document.getElementById("ch4-pillars");
-    pillarsEl.innerHTML = "";
-    pillars.forEach(function (p) {
-      var row = document.createElement("div");
-      row.className = "pillar-row";
-      var left = document.createElement("span");
-      left.textContent = p.label + " (" + p.val + ")";
-      var pill = document.createElement("span");
-      pill.className = "pill " + (p.ok ? "pass" : "fail");
-      pill.textContent = p.ok ? "PASS" : "FAIL";
-      row.appendChild(left);
-      row.appendChild(pill);
-      pillarsEl.appendChild(row);
-    });
+    renderPillRows(document.getElementById("ch4-pillars"), [
+      { label: "Art. 3 Regional Value Content (" + s.rvcPct + "% / 75%)", cls: s.rvcPct >= 75 ? "pass" : "fail", tag: s.rvcPct >= 75 ? "PASS" : "FAIL" },
+      { label: "Art. 6 North American Steel (" + s.steelPct + "% / 70%)", cls: s.steelPct >= 70 ? "pass" : "fail", tag: s.steelPct >= 70 ? "PASS" : "FAIL" },
+      { label: "Art. 6 North American Aluminum (" + s.aluminumPct + "% / 70%)", cls: s.aluminumPct >= 70 ? "pass" : "fail", tag: s.aluminumPct >= 70 ? "PASS" : "FAIL" },
+      { label: "Art. 7 Labor Value Content (" + s.lvcPct + "% / " + lvcMin + "%)", cls: s.lvcPct >= lvcMin ? "pass" : "fail", tag: s.lvcPct >= lvcMin ? "PASS" : "FAIL" },
+      { label: "Art. 7 High-Wage Base Rate (" + formatDollars(s.avgHourlyWageCents) + " / $16.00/hr)", cls: s.avgHourlyWageCents >= 1600 ? "pass" : "fail", tag: s.avgHourlyWageCents >= 1600 ? "PASS" : "FAIL" }
+    ]);
 
     var thms = [];
     if (qual) {
-      thms.push({
-        name: "Usmca.Chapter4.preferential_zero_tariff_iff",
-        desc: "applicableTariffBps s = 0 <-> qualifiesOrigin s (exact iff characterization).",
-        kind: "safe"
-      });
-      if (s.vehicleClass === "passengerVehicle" && s.rvcPct === 75 && s.steelPct === 70 && s.aluminumPct === 70 && s.lvcPct === 40 && s.avgHourlyWageCents === 1600) {
-        thms.push({
-          name: "Usmca.Chapter4.boundary_passenger_zero_duty",
-          desc: "Exact boundary witness for passenger vehicles: (75, 70, 70, 40, 1600) -> 0 bps.",
-          kind: "safe"
-        });
-      }
-      if (s.vehicleClass === "lightTruck" && s.rvcPct === 75 && s.steelPct === 70 && s.aluminumPct === 70 && s.lvcPct === 45 && s.avgHourlyWageCents === 1600) {
-        thms.push({
-          name: "Usmca.Chapter4.boundary_light_truck_zero_duty",
-          desc: "Exact boundary witness for light trucks: (75, 70, 70, 45, 1600) -> 0 bps.",
-          kind: "safe"
-        });
-      }
+      thms.push({ name: "Usmca.Chapter4.preferential_zero_tariff_iff", desc: "applicableTariffBps s = 0 <-> qualifiesOrigin s (exact iff characterization).", kind: "safe" });
       if (s.vehicleClass === "lightTruck") {
-        thms.push({
-          name: "Usmca.Chapter4.light_truck_stricter_than_passenger",
-          desc: "Light truck qualification strictly implies passenger vehicle qualification under identical metrics.",
-          kind: "safe"
-        });
+        thms.push({ name: "Usmca.Chapter4.light_truck_stricter_than_passenger", desc: "Light truck qualification strictly implies passenger vehicle qualification under identical metrics.", kind: "safe" });
       }
       if (s.vehicleClass === "passengerVehicle" && s.lvcPct >= 40 && s.lvcPct < 45) {
-        thms.push({
-          name: "Usmca.Chapter4.classification_cliff_42_lvc",
-          desc: "Classification cliff zone (40%-44% LVC): 0% as passengerVehicle, but 25.0% (2500 bps) Chicken Tax if reclassified as lightTruck!",
-          kind: "cliff"
-        });
+        thms.push({ name: "Usmca.Chapter4.classification_cliff_42_lvc", desc: "Classification cliff zone (40%-44% LVC): 0% as passengerVehicle, but 25.0% Chicken Tax as lightTruck.", kind: "cliff" });
       }
     } else {
-      if (s.vehicleClass === "passengerVehicle") {
-        thms.push({
-          name: "Usmca.Chapter4.mfn_cliff_passenger",
-          desc: "Non-qualifying passenger vehicle pays the full 2.5% (250 bps) MFN tariff.",
-          kind: "cliff"
-        });
-      } else {
-        thms.push({
-          name: "Usmca.Chapter4.mfn_cliff_light_truck",
-          desc: "Non-qualifying light truck pays the full 25.0% (2500 bps) Chicken Tax.",
-          kind: "cliff"
-        });
-      }
-      if (s.rvcPct === 74) {
-        thms.push({
-          name: s.vehicleClass === "passengerVehicle"
-            ? "Usmca.Chapter4.rvc_one_pct_cliff_passenger"
-            : "Usmca.Chapter4.rvc_one_pct_cliff_light_truck",
-          desc: "1% RVC Cliff: 74% RVC triggers full MFN duty regardless of steel, aluminum, LVC, or wage.",
-          kind: "cliff"
-        });
-      }
-      if (s.steelPct === 69) {
-        thms.push({
-          name: "Usmca.Chapter4.steel_one_pct_cliff",
-          desc: "1% Steel Cliff: 69% North American steel triggers full MFN tariff.",
-          kind: "cliff"
-        });
-      }
-      if (s.aluminumPct === 69) {
-        thms.push({
-          name: "Usmca.Chapter4.aluminum_one_pct_cliff",
-          desc: "1% Aluminum Cliff: 69% North American aluminum triggers full MFN tariff.",
-          kind: "cliff"
-        });
-      }
-      if (s.vehicleClass === "passengerVehicle" && s.lvcPct === 39) {
-        thms.push({
-          name: "Usmca.Chapter4.lvc_one_pct_cliff_passenger",
-          desc: "1% LVC Cliff (Passenger): 39% LVC triggers full 2.5% MFN duty.",
-          kind: "cliff"
-        });
-      }
-      if (s.vehicleClass === "lightTruck" && s.lvcPct === 44) {
-        thms.push({
-          name: "Usmca.Chapter4.lvc_one_pct_cliff_light_truck",
-          desc: "1% LVC Cliff (Light Truck): 44% LVC triggers full 25.0% Chicken Tax.",
-          kind: "cliff"
-        });
-      }
-      if (s.avgHourlyWageCents === 1599) {
-        thms.push({
-          name: "Usmca.Chapter4.wage_one_cent_cliff",
-          desc: "$0.01/hr Wage Cliff: $15.99/hr (1599 cents) triggers full MFN duty for any vehicle class.",
-          kind: "cliff"
-        });
-      }
-      if (s.vehicleClass === "lightTruck" && s.lvcPct >= 40 && s.lvcPct < 45 &&
-          s.rvcPct >= 75 && s.steelPct >= 70 && s.aluminumPct >= 70 && s.avgHourlyWageCents >= 1600) {
-        thms.push({
-          name: "Usmca.Chapter4.classification_cliff_42_lvc",
-          desc: "Classification Cliff Witness: Same shipment pays 0% as .passengerVehicle but 25.0% (2500 bps) as .lightTruck!",
-          kind: "cliff"
-        });
+      thms.push({
+        name: s.vehicleClass === "passengerVehicle" ? "Usmca.Chapter4.mfn_cliff_passenger" : "Usmca.Chapter4.mfn_cliff_light_truck",
+        desc: s.vehicleClass === "passengerVehicle" ? "Non-qualifying passenger vehicle pays the full 2.5% (250 bps) MFN tariff." : "Non-qualifying light truck pays the full 25.0% (2500 bps) Chicken Tax.",
+        kind: "cliff"
+      });
+      if (s.rvcPct === 74) thms.push({ name: s.vehicleClass === "passengerVehicle" ? "Usmca.Chapter4.rvc_one_pct_cliff_passenger" : "Usmca.Chapter4.rvc_one_pct_cliff_light_truck", desc: "1% RVC Cliff: 74% RVC triggers full MFN duty.", kind: "cliff" });
+      if (s.steelPct === 69) thms.push({ name: "Usmca.Chapter4.steel_one_pct_cliff", desc: "1% Steel Cliff: 69% North American steel triggers full MFN tariff.", kind: "cliff" });
+      if (s.aluminumPct === 69) thms.push({ name: "Usmca.Chapter4.aluminum_one_pct_cliff", desc: "1% Aluminum Cliff: 69% North American aluminum triggers full MFN tariff.", kind: "cliff" });
+      if (s.vehicleClass === "passengerVehicle" && s.lvcPct === 39) thms.push({ name: "Usmca.Chapter4.lvc_one_pct_cliff_passenger", desc: "1% LVC Cliff (Passenger): 39% LVC triggers full 2.5% MFN duty.", kind: "cliff" });
+      if (s.vehicleClass === "lightTruck" && s.lvcPct === 44) thms.push({ name: "Usmca.Chapter4.lvc_one_pct_cliff_light_truck", desc: "1% LVC Cliff (Light Truck): 44% LVC triggers full 25.0% Chicken Tax.", kind: "cliff" });
+      if (s.avgHourlyWageCents === 1599) thms.push({ name: "Usmca.Chapter4.wage_one_cent_cliff", desc: "$0.01/hr Wage Cliff: $15.99/hr (1599 cents) triggers full MFN duty.", kind: "cliff" });
+      if (s.vehicleClass === "lightTruck" && s.lvcPct >= 40 && s.lvcPct < 45 && s.rvcPct >= 75 && s.steelPct >= 70 && s.aluminumPct >= 70 && s.avgHourlyWageCents >= 1600) {
+        thms.push({ name: "Usmca.Chapter4.classification_cliff_42_lvc", desc: "Same shipment pays 0% as .passengerVehicle but 25.0% (2500 bps) as .lightTruck.", kind: "cliff" });
       }
     }
-
     renderTheorems(document.getElementById("ch4-theorems"), thms);
 
     document.getElementById("ch4-struct").textContent =
@@ -1068,15 +1348,8 @@
       "-- applicableTariffBps shipment = " + bps;
   }
 
-  document.getElementById("vc-passenger").addEventListener("click", function () {
-    ch4State.vehicleClass = "passengerVehicle";
-    updateCh4();
-  });
-  document.getElementById("vc-truck").addEventListener("click", function () {
-    ch4State.vehicleClass = "lightTruck";
-    updateCh4();
-  });
-
+  document.getElementById("vc-passenger").addEventListener("click", function () { ch4State.vehicleClass = "passengerVehicle"; updateCh4(); });
+  document.getElementById("vc-truck").addEventListener("click", function () { ch4State.vehicleClass = "lightTruck"; updateCh4(); });
   inRvc.addEventListener("input", function () { ch4State.rvcPct = Number(inRvc.value); updateCh4(); });
   inSteel.addEventListener("input", function () { ch4State.steelPct = Number(inSteel.value); updateCh4(); });
   inAlum.addEventListener("input", function () { ch4State.aluminumPct = Number(inAlum.value); updateCh4(); });
@@ -1086,24 +1359,136 @@
   document.querySelectorAll("[data-preset]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var p = btn.getAttribute("data-preset");
-      if (p === "boundary-car") {
-        ch4State = { vehicleClass: "passengerVehicle", rvcPct: 75, steelPct: 70, aluminumPct: 70, lvcPct: 40, avgHourlyWageCents: 1600 };
-      } else if (p === "boundary-truck") {
-        ch4State = { vehicleClass: "lightTruck", rvcPct: 75, steelPct: 70, aluminumPct: 70, lvcPct: 45, avgHourlyWageCents: 1600 };
-      } else if (p === "cliff-42-lvc") {
-        ch4State = { vehicleClass: "lightTruck", rvcPct: 75, steelPct: 70, aluminumPct: 70, lvcPct: 42, avgHourlyWageCents: 1600 };
-      } else if (p === "cliff-wage") {
-        ch4State = { vehicleClass: "lightTruck", rvcPct: 75, steelPct: 70, aluminumPct: 70, lvcPct: 45, avgHourlyWageCents: 1599 };
-      } else if (p === "cliff-rvc") {
-        ch4State = { vehicleClass: "lightTruck", rvcPct: 74, steelPct: 70, aluminumPct: 70, lvcPct: 45, avgHourlyWageCents: 1600 };
-      } else if (p === "cliff-steel") {
-        ch4State = { vehicleClass: "passengerVehicle", rvcPct: 75, steelPct: 69, aluminumPct: 70, lvcPct: 40, avgHourlyWageCents: 1600 };
-      }
+      if (p === "boundary-car") ch4State = { vehicleClass: "passengerVehicle", rvcPct: 75, steelPct: 70, aluminumPct: 70, lvcPct: 40, avgHourlyWageCents: 1600 };
+      else if (p === "boundary-truck") ch4State = { vehicleClass: "lightTruck", rvcPct: 75, steelPct: 70, aluminumPct: 70, lvcPct: 45, avgHourlyWageCents: 1600 };
+      else if (p === "cliff-42-lvc") ch4State = { vehicleClass: "lightTruck", rvcPct: 75, steelPct: 70, aluminumPct: 70, lvcPct: 42, avgHourlyWageCents: 1600 };
+      else if (p === "cliff-wage") ch4State = { vehicleClass: "lightTruck", rvcPct: 75, steelPct: 70, aluminumPct: 70, lvcPct: 45, avgHourlyWageCents: 1599 };
+      else if (p === "cliff-rvc") ch4State = { vehicleClass: "lightTruck", rvcPct: 74, steelPct: 70, aluminumPct: 70, lvcPct: 45, avgHourlyWageCents: 1600 };
+      else if (p === "cliff-steel") ch4State = { vehicleClass: "passengerVehicle", rvcPct: 75, steelPct: 69, aluminumPct: 70, lvcPct: 40, avgHourlyWageCents: 1600 };
       updateCh4();
     });
   });
 
-  // ==================== TAB 2: CHAPTER 19 ====================
+  // ==================== TAB 2: CHAPTER 14 INVESTMENT / ENERGY ====================
+  var ch14State = {
+    investorParty: "US",
+    hostParty: "MX",
+    claimYear: 2026,
+    claimMonth: 7,
+    isLegacyNaftaInvestment: false,
+    sector: "oilAndGas",
+    hasCoveredGovContract: true,
+    domesticLitigationMonths: 0
+  };
+
+  function isPrivileged14E(sec) { return sec !== "generalCommercial"; }
+  function isBeforeSunset14(c) { return c.claimYear < 2023 || (c.claimYear === 2023 && c.claimMonth < 7); }
+  function isUsMx(c) { return (c.investorParty === "US" && c.hostParty === "MX") || (c.investorParty === "MX" && c.hostParty === "US"); }
+
+  function evalJurisdiction14(c) {
+    if (c.investorParty === c.hostParty) return "barredSameParty";
+    if (c.isLegacyNaftaInvestment && isBeforeSunset14(c)) return "legacyAnnex14C";
+    if (isUsMx(c)) {
+      if (c.hasCoveredGovContract && isPrivileged14E(c.sector)) return "annex14EPrivileged";
+      if (c.domesticLitigationMonths >= 30) return "annex14DGeneral";
+      return "barredLocalRemediesUnexhausted";
+    }
+    return "barredCanadaEliminated";
+  }
+
+  function updateCh14() {
+    var c = ch14State;
+    document.getElementById("ch14-investor").value = c.investorParty;
+    document.getElementById("ch14-host").value = c.hostParty;
+    document.getElementById("ch14-year").value = String(c.claimYear);
+    document.getElementById("ch14-month").value = String(c.claimMonth);
+    document.getElementById("ch14-sector").value = c.sector;
+    document.getElementById("ch14-contract").checked = c.hasCoveredGovContract;
+    document.getElementById("ch14-legacy").checked = c.isLegacyNaftaInvestment;
+    document.getElementById("in-ch14-months").value = String(c.domesticLitigationMonths);
+
+    var mVal = document.getElementById("val-ch14-months");
+    mVal.textContent = c.domesticLitigationMonths + " mo";
+    mVal.className = "slider-value " + (c.domesticLitigationMonths >= 30 || (c.hasCoveredGovContract && isPrivileged14E(c.sector)) ? "pass" : "fail");
+
+    var res = evalJurisdiction14(c);
+    var access = res === "legacyAnnex14C" || res === "annex14EPrivileged" || res === "annex14DGeneral";
+    var hero = document.getElementById("ch14-hero");
+    var stEl = document.getElementById("ch14-status");
+    var metaEl = document.getElementById("ch14-meta");
+
+    stEl.textContent = "." + res;
+    if (access) {
+      hero.className = "tariff-hero ok";
+      if (res === "annex14EPrivileged") metaEl.textContent = "ARBITRAL ACCESS GRANTED — Annex 14-E privileged sector bypasses 30-month domestic litigation.";
+      else if (res === "annex14DGeneral") metaEl.textContent = "ARBITRAL ACCESS GRANTED — Annex 14-D US-Mexico track unlocked after >= 30 months domestic litigation.";
+      else metaEl.textContent = "ARBITRAL ACCESS GRANTED — Legacy NAFTA Annex 14-C claim filed before July 1, 2023 sunset.";
+    } else {
+      hero.className = "tariff-hero danger";
+      if (res === "barredCanadaEliminated") metaEl.textContent = "ISDS BARRED — Canada opted out of post-legacy USMCA ISDS (expired July 1, 2023).";
+      else if (res === "barredLocalRemediesUnexhausted") metaEl.textContent = "ISDS BARRED — Annex 14-D requires 30 months of domestic court litigation (" + c.domesticLitigationMonths + "/30 mo).";
+      else metaEl.textContent = "ISDS BARRED — Investor cannot bring Chapter 14 ISDS against its own home Party.";
+    }
+
+    var beforeSunset = isBeforeSunset14(c);
+    renderPillRows(document.getElementById("ch14-checks"), [
+      { label: "Annex 14-C Legacy Window (Pre-July 1, 2023)", cls: beforeSunset ? "info" : "fail", tag: beforeSunset ? "OPEN" : "EXPIRED" },
+      { label: "Cross-Border US-Mexico Pair", cls: isUsMx(c) ? "pass" : "warn", tag: isUsMx(c) ? "US <-> MX" : (c.investorParty === c.hostParty ? "SAME PARTY" : "INVOLVES CA") },
+      { label: "Annex 14-E Privileged Sector (" + c.sector + ")", cls: isPrivileged14E(c.sector) ? "pass" : "warn", tag: isPrivileged14E(c.sector) ? "PRIVILEGED" : "GENERAL" },
+      { label: "Annex 14-D Local Exhaustion (" + c.domesticLitigationMonths + " / 30 mo)", cls: c.domesticLitigationMonths >= 30 ? "pass" : "fail", tag: c.domesticLitigationMonths >= 30 ? "EXHAUSTED" : "UNEXHAUSTED" }
+    ]);
+
+    var thms = [];
+    if (!beforeSunset) {
+      thms.push({ name: "Usmca.Chapter14.legacy_nafta_isds_expired_after_july_2023", desc: "Claim filed on/after July 1, 2023 cannot invoke legacy Annex 14-C ISDS.", kind: "cliff" });
+    }
+    if (res === "annex14EPrivileged") {
+      thms.push({ name: "Usmca.Chapter14.annex14E_bypasses_30_month_exhaustion", desc: "Covered government contract in privileged sector unlocks direct ISDS even at 0 months domestic litigation.", kind: "safe" });
+      thms.push({ name: "Usmca.Chapter14.annex14E_privileged_sectors_iff", desc: "isPrivilegedAnnex14ESector s = true <-> s != .generalCommercial.", kind: "safe" });
+    } else if (res === "annex14DGeneral") {
+      thms.push({ name: "Usmca.Chapter14.us_mexico_general_allowed_at_30_months", desc: "US-Mexico general claim with >= 30 months domestic litigation qualifies under Annex 14-D.", kind: "safe" });
+    } else if (res === "barredLocalRemediesUnexhausted") {
+      thms.push({ name: "Usmca.Chapter14.us_mexico_general_requires_30_months", desc: "Non-privileged US-Mexico claim with < 30 months domestic litigation is barred.", kind: "cliff" });
+    } else if (res === "barredCanadaEliminated") {
+      thms.push({ name: "Usmca.Chapter14.us_canada_post_legacy_isds_eliminated", desc: "Post-July 1, 2023 cross-border ISDS involving Canada is permanently eliminated.", kind: "cliff" });
+    } else if (res === "barredSameParty") {
+      thms.push({ name: "Usmca.Chapter14.domestic_investor_cannot_bring_isds", desc: "Domestic investor cannot bring Chapter 14 ISDS against its own Party.", kind: "cliff" });
+    } else if (res === "legacyAnnex14C") {
+      thms.push({ name: "Usmca.Chapter14.legacy_window_allows_before_sunset", desc: "Legacy NAFTA investment filed prior to July 1, 2023 retains Annex 14-C access.", kind: "safe" });
+    }
+    renderTheorems(document.getElementById("ch14-theorems"), thms);
+
+    document.getElementById("ch14-struct").textContent =
+      "def claim : IsdsClaim :=\n" +
+      "  { investorParty := ." + c.investorParty + ", hostParty := ." + c.hostParty + "\n" +
+      "    claimYear := " + c.claimYear + ", claimMonth := " + c.claimMonth + "\n" +
+      "    isLegacyNaftaInvestment := " + c.isLegacyNaftaInvestment + ", sector := ." + c.sector + "\n" +
+      "    hasCoveredGovContract := " + c.hasCoveredGovContract + ", domesticLitigationMonths := " + c.domesticLitigationMonths + " }\n" +
+      "-- evaluateJurisdiction claim = ." + res;
+  }
+
+  document.getElementById("ch14-investor").addEventListener("change", function (e) { ch14State.investorParty = e.target.value; updateCh14(); });
+  document.getElementById("ch14-host").addEventListener("change", function (e) { ch14State.hostParty = e.target.value; updateCh14(); });
+  document.getElementById("ch14-year").addEventListener("input", function (e) { ch14State.claimYear = Number(e.target.value) || 2026; updateCh14(); });
+  document.getElementById("ch14-month").addEventListener("input", function (e) { ch14State.claimMonth = Math.max(1, Math.min(12, Number(e.target.value) || 1)); updateCh14(); });
+  document.getElementById("ch14-sector").addEventListener("change", function (e) { ch14State.sector = e.target.value; updateCh14(); });
+  document.getElementById("ch14-contract").addEventListener("change", function (e) { ch14State.hasCoveredGovContract = e.target.checked; updateCh14(); });
+  document.getElementById("ch14-legacy").addEventListener("change", function (e) { ch14State.isLegacyNaftaInvestment = e.target.checked; updateCh14(); });
+  document.getElementById("in-ch14-months").addEventListener("input", function (e) { ch14State.domesticLitigationMonths = Number(e.target.value); updateCh14(); });
+
+  document.querySelectorAll("[data-ch14]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var p = btn.getAttribute("data-ch14");
+      if (p === "annex14e-oil") ch14State = { investorParty: "US", hostParty: "MX", claimYear: 2026, claimMonth: 7, isLegacyNaftaInvestment: false, sector: "oilAndGas", hasCoveredGovContract: true, domesticLitigationMonths: 0 };
+      else if (p === "annex14d-blocked") ch14State = { investorParty: "US", hostParty: "MX", claimYear: 2026, claimMonth: 7, isLegacyNaftaInvestment: false, sector: "generalCommercial", hasCoveredGovContract: false, domesticLitigationMonths: 18 };
+      else if (p === "annex14d-ok") ch14State = { investorParty: "US", hostParty: "MX", claimYear: 2026, claimMonth: 7, isLegacyNaftaInvestment: false, sector: "generalCommercial", hasCoveredGovContract: false, domesticLitigationMonths: 30 };
+      else if (p === "us-ca-eliminated") ch14State = { investorParty: "US", hostParty: "CA", claimYear: 2026, claimMonth: 7, isLegacyNaftaInvestment: true, sector: "oilAndGas", hasCoveredGovContract: true, domesticLitigationMonths: 36 };
+      else if (p === "legacy-2022") ch14State = { investorParty: "US", hostParty: "CA", claimYear: 2022, claimMonth: 6, isLegacyNaftaInvestment: true, sector: "generalCommercial", hasCoveredGovContract: false, domesticLitigationMonths: 0 };
+      updateCh14();
+    });
+  });
+
+  // ==================== TAB 3: CHAPTER 19 DIGITAL TRADE ====================
   var ch19State = {
     enactingParty: "US",
     electronicTransmissionDutyBps: 0,
@@ -1116,18 +1501,10 @@
 
   function detectViolations(m) {
     var out = [];
-    if (m.electronicTransmissionDutyBps > 0) {
-      out.push("customsDutyOnElectronicTransmission");
-    }
-    if (m.restrictsCrossBorderData && !m.legitimatePublicPolicyException) {
-      out.push("crossBorderDataRestriction");
-    }
-    if (m.requiresLocalComputingFacilities) {
-      out.push("forcedServerLocalization");
-    }
-    if (m.mandatesSourceCodeDisclosure && !m.regulatoryOrJudicialRemediation) {
-      out.push("forcedSourceCodeDisclosure");
-    }
+    if (m.electronicTransmissionDutyBps > 0) out.push("customsDutyOnElectronicTransmission");
+    if (m.restrictsCrossBorderData && !m.legitimatePublicPolicyException) out.push("crossBorderDataRestriction");
+    if (m.requiresLocalComputingFacilities) out.push("forcedServerLocalization");
+    if (m.mandatesSourceCodeDisclosure && !m.regulatoryOrJudicialRemediation) out.push("forcedSourceCodeDisclosure");
     return out;
   }
 
@@ -1143,192 +1520,301 @@
     if (compliant) {
       hero.className = "tariff-hero ok";
       statusEl.textContent = "COMPLIANT";
-      metaEl.textContent = "0 / 4 violations — detectViolations m = [] (Art. 19.3, 19.11, 19.12, 19.16 satisfied)";
+      metaEl.textContent = "0 / 4 violations — detectViolations m = [] (Arts. 19.3, 19.11, 19.12, 19.16 satisfied)";
     } else {
       hero.className = "tariff-hero danger";
       statusEl.textContent = violations.length + " VIOLATION" + (violations.length === 1 ? "" : "S");
       metaEl.textContent = violations.length + " / 4 violations detected — breaches USMCA Chapter 19";
     }
 
-    var listEl = document.getElementById("ch19-violations");
-    listEl.innerHTML = "";
-    var checks = [
-      {
-        art: "Art. 19.3 (Electronic Transmissions)",
-        violated: m.electronicTransmissionDutyBps > 0,
-        tag: m.electronicTransmissionDutyBps > 0 ? ".customsDutyOnElectronicTransmission" : "0 bps duty"
-      },
-      {
-        art: "Art. 19.11 (Cross-Border Data)",
-        violated: m.restrictsCrossBorderData && !m.legitimatePublicPolicyException,
-        tag: (m.restrictsCrossBorderData && !m.legitimatePublicPolicyException)
-          ? ".crossBorderDataRestriction"
-          : (m.restrictsCrossBorderData ? "Saved by Art. 19.11.2" : "Unrestricted")
-      },
-      {
-        art: "Art. 19.12 (Computing Facilities)",
-        violated: m.requiresLocalComputingFacilities,
-        tag: m.requiresLocalComputingFacilities ? ".forcedServerLocalization (STRICT BAN)" : "No localization"
-      },
-      {
-        art: "Art. 19.16 (Source Code / Algorithms)",
-        violated: m.mandatesSourceCodeDisclosure && !m.regulatoryOrJudicialRemediation,
-        tag: (m.mandatesSourceCodeDisclosure && !m.regulatoryOrJudicialRemediation)
-          ? ".forcedSourceCodeDisclosure"
-          : (m.mandatesSourceCodeDisclosure ? "Saved by Art. 19.16.2" : "No mandate")
-      }
-    ];
-
-    checks.forEach(function (c) {
-      var row = document.createElement("div");
-      row.className = "pillar-row";
-      var left = document.createElement("span");
-      left.textContent = c.art;
-      var pill = document.createElement("span");
-      pill.className = "pill " + (c.violated ? "fail" : "pass");
-      pill.textContent = c.tag;
-      row.appendChild(left);
-      row.appendChild(pill);
-      listEl.appendChild(row);
-    });
+    renderPillRows(document.getElementById("ch19-violations"), [
+      { label: "Art. 19.3 (Electronic Transmissions)", cls: m.electronicTransmissionDutyBps > 0 ? "fail" : "pass", tag: m.electronicTransmissionDutyBps > 0 ? ".customsDutyOnElectronicTransmission" : "0 bps duty" },
+      { label: "Art. 19.11 (Cross-Border Data)", cls: (m.restrictsCrossBorderData && !m.legitimatePublicPolicyException) ? "fail" : "pass", tag: (m.restrictsCrossBorderData && !m.legitimatePublicPolicyException) ? ".crossBorderDataRestriction" : (m.restrictsCrossBorderData ? "Saved by Art. 19.11.2" : "Unrestricted") },
+      { label: "Art. 19.12 (Computing Facilities)", cls: m.requiresLocalComputingFacilities ? "fail" : "pass", tag: m.requiresLocalComputingFacilities ? ".forcedServerLocalization (STRICT BAN)" : "No localization" },
+      { label: "Art. 19.16 (Source Code / Algorithms)", cls: (m.mandatesSourceCodeDisclosure && !m.regulatoryOrJudicialRemediation) ? "fail" : "pass", tag: (m.mandatesSourceCodeDisclosure && !m.regulatoryOrJudicialRemediation) ? ".forcedSourceCodeDisclosure" : (m.mandatesSourceCodeDisclosure ? "Saved by Art. 19.16.2" : "No mandate") }
+    ]);
 
     var thms = [
-      {
-        name: "Usmca.Chapter19.compliant_iff_no_violations",
-        desc: "chapter19Compliant m <-> detectViolations m = [] (soundness & completeness).",
-        kind: compliant ? "safe" : "cliff"
-      },
-      {
-        name: "Usmca.Chapter19.violation_count_upper_bound",
-        desc: "(detectViolations m).length <= 4 (currently " + violations.length + " <= 4).",
-        kind: ""
-      }
+      { name: "Usmca.Chapter19.compliant_iff_no_violations", desc: "chapter19Compliant m <-> detectViolations m = [] (soundness & completeness).", kind: compliant ? "safe" : "cliff" },
+      { name: "Usmca.Chapter19.violation_count_upper_bound", desc: "(detectViolations m).length <= 4 (currently " + violations.length + " <= 4).", kind: "" }
     ];
-
-    if (m.electronicTransmissionDutyBps > 0) {
-      thms.push({
-        name: "Usmca.Chapter19.nonzero_duty_violates_art19_3",
-        desc: "Any positive customs duty on electronic transmissions violates Art. 19.3.",
-        kind: "cliff"
-      });
-    }
-    if (m.restrictsCrossBorderData && !m.legitimatePublicPolicyException) {
-      thms.push({
-        name: "Usmca.Chapter19.unjustified_data_block_violates_art19_11",
-        desc: "Cross-border data restriction without Art. 19.11.2 public policy exception breaches Chapter 19.",
-        kind: "cliff"
-      });
-    } else if (m.restrictsCrossBorderData && m.legitimatePublicPolicyException) {
-      thms.push({
-        name: "Usmca.Chapter19.public_policy_exception_saves_art19_11",
-        desc: "Art. 19.11.2 Safe Harbor: legitimate public policy exception satisfies art19_11_compliant.",
-        kind: "safe"
-      });
-    }
-    if (m.requiresLocalComputingFacilities) {
-      thms.push({
-        name: "Usmca.Chapter19.forced_localization_strict_violation",
-        desc: "Art. 19.12 Strict Ban: forced server localization violates Chapter 19 even if a public policy exception is invoked.",
-        kind: "cliff"
-      });
-    }
-    if (m.mandatesSourceCodeDisclosure && !m.regulatoryOrJudicialRemediation) {
-      thms.push({
-        name: "Usmca.Chapter19.unjustified_source_code_mandate_violates_art19_16",
-        desc: "Source code / algorithm disclosure mandate outside regulatory or judicial proceedings breaches Art. 19.16.",
-        kind: "cliff"
-      });
-    } else if (m.mandatesSourceCodeDisclosure && m.regulatoryOrJudicialRemediation) {
-      thms.push({
-        name: "Usmca.Chapter19.judicial_remediation_saves_art19_16",
-        desc: "Art. 19.16.2 Safe Harbor: specific regulatory or judicial proceeding satisfies art19_16_compliant.",
-        kind: "safe"
-      });
-    }
-
+    if (m.electronicTransmissionDutyBps > 0) thms.push({ name: "Usmca.Chapter19.nonzero_duty_violates_art19_3", desc: "Positive customs duty on electronic transmissions violates Art. 19.3.", kind: "cliff" });
+    if (m.restrictsCrossBorderData && !m.legitimatePublicPolicyException) thms.push({ name: "Usmca.Chapter19.unjustified_data_block_violates_art19_11", desc: "Cross-border data restriction without Art. 19.11.2 exception breaches Chapter 19.", kind: "cliff" });
+    else if (m.restrictsCrossBorderData && m.legitimatePublicPolicyException) thms.push({ name: "Usmca.Chapter19.public_policy_exception_saves_art19_11", desc: "Art. 19.11.2 Safe Harbor satisfies art19_11_compliant.", kind: "safe" });
+    if (m.requiresLocalComputingFacilities) thms.push({ name: "Usmca.Chapter19.forced_localization_strict_violation", desc: "Art. 19.12 Strict Ban: violates Chapter 19 even with public policy exception.", kind: "cliff" });
+    if (m.mandatesSourceCodeDisclosure && !m.regulatoryOrJudicialRemediation) thms.push({ name: "Usmca.Chapter19.unjustified_source_code_mandate_violates_art19_16", desc: "Source code mandate outside regulatory/judicial proceeding breaches Art. 19.16.", kind: "cliff" });
+    else if (m.mandatesSourceCodeDisclosure && m.regulatoryOrJudicialRemediation) thms.push({ name: "Usmca.Chapter19.judicial_remediation_saves_art19_16", desc: "Art. 19.16.2 Safe Harbor satisfies art19_16_compliant.", kind: "safe" });
     renderTheorems(document.getElementById("ch19-theorems"), thms);
 
-    var vListStr = violations.length === 0
-      ? "[]"
-      : "[" + violations.map(function (v) { return "." + v; }).join(", ") + "]";
-
+    var vListStr = violations.length === 0 ? "[]" : "[" + violations.map(function (v) { return "." + v; }).join(", ") + "]";
     document.getElementById("ch19-struct").textContent =
       "def measure : DigitalMeasure :=\n" +
-      "  { enactingParty := ." + m.enactingParty + "\n" +
-      "    electronicTransmissionDutyBps := " + m.electronicTransmissionDutyBps + "\n" +
-      "    restrictsCrossBorderData := " + m.restrictsCrossBorderData + "\n" +
-      "    legitimatePublicPolicyException := " + m.legitimatePublicPolicyException + "\n" +
+      "  { enactingParty := ." + m.enactingParty + ", electronicTransmissionDutyBps := " + m.electronicTransmissionDutyBps + "\n" +
+      "    restrictsCrossBorderData := " + m.restrictsCrossBorderData + ", legitimatePublicPolicyException := " + m.legitimatePublicPolicyException + "\n" +
       "    requiresLocalComputingFacilities := " + m.requiresLocalComputingFacilities + "\n" +
-      "    mandatesSourceCodeDisclosure := " + m.mandatesSourceCodeDisclosure + "\n" +
-      "    regulatoryOrJudicialRemediation := " + m.regulatoryOrJudicialRemediation + " }\n" +
+      "    mandatesSourceCodeDisclosure := " + m.mandatesSourceCodeDisclosure + ", regulatoryOrJudicialRemediation := " + m.regulatoryOrJudicialRemediation + " }\n" +
       "-- detectViolations measure = " + vListStr;
   }
 
   document.querySelectorAll("[data-party]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       ch19State.enactingParty = btn.getAttribute("data-party");
-      document.querySelectorAll("[data-party]").forEach(function (b) {
-        b.classList.toggle("active", b === btn);
-      });
+      document.querySelectorAll("[data-party]").forEach(function (b) { b.classList.toggle("active", b === btn); });
       updateCh19();
     });
   });
+  document.getElementById("ch19-duty").addEventListener("change", function (e) { ch19State.electronicTransmissionDutyBps = e.target.checked ? 500 : 0; updateCh19(); });
+  document.getElementById("ch19-data").addEventListener("change", function (e) { ch19State.restrictsCrossBorderData = e.target.checked; updateCh19(); });
+  document.getElementById("ch19-policy").addEventListener("change", function (e) { ch19State.legitimatePublicPolicyException = e.target.checked; updateCh19(); });
+  document.getElementById("ch19-local").addEventListener("change", function (e) { ch19State.requiresLocalComputingFacilities = e.target.checked; updateCh19(); });
+  document.getElementById("ch19-source").addEventListener("change", function (e) { ch19State.mandatesSourceCodeDisclosure = e.target.checked; updateCh19(); });
+  document.getElementById("ch19-judicial").addEventListener("change", function (e) { ch19State.regulatoryOrJudicialRemediation = e.target.checked; updateCh19(); });
 
-  document.getElementById("ch19-duty").addEventListener("change", function (e) {
-    ch19State.electronicTransmissionDutyBps = e.target.checked ? 500 : 0;
-    updateCh19();
-  });
-  document.getElementById("ch19-data").addEventListener("change", function (e) {
-    ch19State.restrictsCrossBorderData = e.target.checked;
-    updateCh19();
-  });
-  document.getElementById("ch19-policy").addEventListener("change", function (e) {
-    ch19State.legitimatePublicPolicyException = e.target.checked;
-    updateCh19();
-  });
-  document.getElementById("ch19-local").addEventListener("change", function (e) {
-    ch19State.requiresLocalComputingFacilities = e.target.checked;
-    updateCh19();
-  });
-  document.getElementById("ch19-source").addEventListener("change", function (e) {
-    ch19State.mandatesSourceCodeDisclosure = e.target.checked;
-    updateCh19();
-  });
-  document.getElementById("ch19-judicial").addEventListener("change", function (e) {
-    ch19State.regulatoryOrJudicialRemediation = e.target.checked;
-    updateCh19();
-  });
+  // ==================== TAB 4: CHAPTER 23 RRM LABOR ====================
+  var ch23State = {
+    locatedInMexico: true,
+    sector: "manufacturedGoods",
+    violatesFreedomOfAssociation: true,
+    violatesCollectiveBargaining: false,
+    mexicoReviewDays: 40,
+    remediationAgreed: true,
+    remediationCompletedTimely: true,
+    panelDeterminesDenial: true,
+    priorDenials: 0
+  };
 
-  // ==================== TAB 3: CHAPTER 34 ====================
-  var reviewYears = [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035];
-  var ch34Votes = reviewYears.map(function () {
-    return { us: true, mx: true, ca: true };
-  });
-
-  function isUnanimous(v) {
-    return v.us && v.mx && v.ca;
+  function evalRrm(c) {
+    var covered = c.locatedInMexico && c.sector !== "nonPriority";
+    var denial = c.violatesFreedomOfAssociation || c.violatesCollectiveBargaining;
+    var remediated = c.remediationAgreed && c.remediationCompletedTimely && c.mexicoReviewDays <= 45;
+    var escalates = covered && denial && !remediated;
+    var auth = escalates && c.panelDeterminesDenial;
+    var remedy = "none";
+    if (auth) {
+      if (c.priorDenials === 0) remedy = "suspendPreferentialTariff";
+      else if (c.priorDenials === 1) remedy = "suspendTariffAndPenalties";
+      else remedy = "blockEntryOfGoods";
+    }
+    return { covered: covered, denial: denial, remediated: remediated, escalates: escalates, auth: auth, remedy: remedy };
   }
 
-  function stepReview(st, v) {
-    if (st.phase.tag === "terminated") {
-      return { currentYear: st.phase.year, phase: { tag: "terminated", year: st.phase.year } };
+  function updateCh23() {
+    var c = ch23State;
+    document.getElementById("ch23-sector").value = c.sector;
+    document.getElementById("ch23-mx").checked = c.locatedInMexico;
+    document.getElementById("ch23-foa").checked = c.violatesFreedomOfAssociation;
+    document.getElementById("ch23-cb").checked = c.violatesCollectiveBargaining;
+    document.getElementById("in-ch23-days").value = String(c.mexicoReviewDays);
+    document.getElementById("ch23-rem-agreed").checked = c.remediationAgreed;
+    document.getElementById("ch23-rem-done").checked = c.remediationCompletedTimely;
+    document.getElementById("ch23-panel").checked = c.panelDeterminesDenial;
+
+    document.querySelectorAll("[data-priors]").forEach(function (b) {
+      b.classList.toggle("active", Number(b.getAttribute("data-priors")) === c.priorDenials);
+    });
+
+    var dVal = document.getElementById("val-ch23-days");
+    dVal.textContent = c.mexicoReviewDays + " days";
+    dVal.className = "slider-value " + (c.mexicoReviewDays <= 45 ? "pass" : "fail");
+
+    var r = evalRrm(c);
+    var hero = document.getElementById("ch23-hero");
+    var stEl = document.getElementById("ch23-status");
+    var metaEl = document.getElementById("ch23-meta");
+
+    stEl.textContent = "." + r.remedy;
+    if (r.remedy === "none") {
+      hero.className = "tariff-hero ok";
+      metaEl.textContent = r.remediated
+        ? "NO REMEDY — Timely completed remediation (<= 45 days) strictly blocks tariff suspension."
+        : (!r.covered ? "NO REMEDY — Facility is outside Annex 31-A covered scope." : (!r.denial ? "NO REMEDY — No Denial of Rights." : "NO REMEDY — Independent panel did not confirm a Denial of Rights."));
+    } else if (r.remedy === "suspendPreferentialTariff") {
+      hero.className = "tariff-hero warn";
+      metaEl.textContent = "TIER 1 REMEDY (1st Offense) — Suspension of USMCA preferential tariff treatment on facility exports.";
+    } else if (r.remedy === "suspendTariffAndPenalties") {
+      hero.className = "tariff-hero warn";
+      metaEl.textContent = "TIER 2 REMEDY (2nd Offense) — Suspension of preferential tariffs PLUS monetary penalties.";
+    } else {
+      hero.className = "tariff-hero danger";
+      metaEl.textContent = "TIER 3 REMEDY (3rd / Repeat Offense) — FULL BLOCK OF ENTRY OF GOODS AT U.S. BORDER!";
     }
-    if (st.phase.tag === "extended") {
-      return { currentYear: st.currentYear + 1, phase: { tag: "extended", year: st.phase.year } };
+
+    renderPillRows(document.getElementById("ch23-checks"), [
+      { label: "Covered Mexican Priority Facility (Art. 31-A.15)", cls: r.covered ? "info" : "pass", tag: r.covered ? "COVERED" : "EXEMPT" },
+      { label: "Denial of Rights (FOA / Collective Bargaining)", cls: r.denial ? "fail" : "pass", tag: r.denial ? "DENIAL" : "NONE" },
+      { label: "Timely Remediation (<= 45d Review Window)", cls: r.remediated ? "pass" : "fail", tag: r.remediated ? "REMEDIATED" : (c.mexicoReviewDays > 45 ? "LATE (>45d)" : "UNREMEDIATED") },
+      { label: "Escalates to 85-Day Panel (Max 130d Total)", cls: r.escalates ? "warn" : "pass", tag: r.escalates ? "ESCALATED" : "CLOSED" }
+    ]);
+
+    var thms = [
+      { name: "Usmca.Chapter23.statutory_rrm_timeline_exact", desc: "45-day Mexico review + 85-day panel determination = 130-day statutory RRM ceiling.", kind: "" },
+      { name: "Usmca.Chapter23.remedy_severity_monotone_in_priors", desc: "Increasing priorDenials never decreases RRM remedy severity.", kind: "" }
+    ];
+    if (r.remediated) thms.push({ name: "Usmca.Chapter23.timely_remediation_blocks_suspension", desc: "Timely completed remediation strictly forces rrmRemedy c = .none.", kind: "safe" });
+    if (!r.covered) thms.push({ name: "Usmca.Chapter23.non_covered_facility_immune", desc: "Non-covered facilities cannot be sanctioned under Annex 31-A.", kind: "safe" });
+    if (!r.denial) thms.push({ name: "Usmca.Chapter23.no_denial_of_rights_no_remedy", desc: "Without a Denial of Rights, rrmRemedy c = .none.", kind: "safe" });
+    if (r.covered && r.denial && c.mexicoReviewDays > 45) thms.push({ name: "Usmca.Chapter23.late_review_escalates_to_panel", desc: "Exceeding Mexico's 45-day review window defeats timely remediation and escalates to panel.", kind: "cliff" });
+    if (r.remedy === "suspendPreferentialTariff") thms.push({ name: "Usmca.Chapter23.first_offense_suspends_tariff_only", desc: "1st un-remediated offense suspends preferential tariffs only (not border blocking).", kind: "cliff" });
+    if (r.remedy === "suspendTariffAndPenalties") thms.push({ name: "Usmca.Chapter23.second_offense_adds_penalties", desc: "2nd un-remediated offense escalates to tariff suspension + monetary penalties.", kind: "cliff" });
+    if (r.remedy === "blockEntryOfGoods") {
+      thms.push({ name: "Usmca.Chapter23.repeat_offense_unlocks_border_block", desc: "Repeat offense (priorDenials >= 2) unlocks full .blockEntryOfGoods at the border.", kind: "cliff" });
+      thms.push({ name: "Usmca.Chapter23.border_block_iff_repeat_unremediated", desc: "rrmRemedy c = .blockEntryOfGoods <-> (remedyAuthorized c /\\ priorDenials >= 2).", kind: "cliff" });
     }
-    if (st.phase.tag === "initialPeriod") {
-      if (isUnanimous(v)) {
-        return { currentYear: st.currentYear + 1, phase: { tag: "extended", year: st.currentYear + 16 } };
+    renderTheorems(document.getElementById("ch23-theorems"), thms);
+
+    document.getElementById("ch23-struct").textContent =
+      "def rrmCase : RrmCase :=\n" +
+      "  { locatedInMexico := " + c.locatedInMexico + ", sector := ." + c.sector + "\n" +
+      "    violatesFreedomOfAssociation := " + c.violatesFreedomOfAssociation + ", violatesCollectiveBargaining := " + c.violatesCollectiveBargaining + "\n" +
+      "    mexicoReviewDays := " + c.mexicoReviewDays + ", remediationAgreed := " + c.remediationAgreed + ", remediationCompletedTimely := " + c.remediationCompletedTimely + "\n" +
+      "    panelDeterminesDenial := " + c.panelDeterminesDenial + ", priorDenials := " + c.priorDenials + " }\n" +
+      "-- rrmRemedy rrmCase = ." + r.remedy;
+  }
+
+  document.getElementById("ch23-sector").addEventListener("change", function (e) { ch23State.sector = e.target.value; updateCh23(); });
+  document.getElementById("ch23-mx").addEventListener("change", function (e) { ch23State.locatedInMexico = e.target.checked; updateCh23(); });
+  document.getElementById("ch23-foa").addEventListener("change", function (e) { ch23State.violatesFreedomOfAssociation = e.target.checked; updateCh23(); });
+  document.getElementById("ch23-cb").addEventListener("change", function (e) { ch23State.violatesCollectiveBargaining = e.target.checked; updateCh23(); });
+  document.getElementById("in-ch23-days").addEventListener("input", function (e) { ch23State.mexicoReviewDays = Number(e.target.value); updateCh23(); });
+  document.getElementById("ch23-rem-agreed").addEventListener("change", function (e) { ch23State.remediationAgreed = e.target.checked; updateCh23(); });
+  document.getElementById("ch23-rem-done").addEventListener("change", function (e) { ch23State.remediationCompletedTimely = e.target.checked; updateCh23(); });
+  document.getElementById("ch23-panel").addEventListener("change", function (e) { ch23State.panelDeterminesDenial = e.target.checked; updateCh23(); });
+
+  document.querySelectorAll("[data-priors]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      ch23State.priorDenials = Number(btn.getAttribute("data-priors"));
+      updateCh23();
+    });
+  });
+
+  document.querySelectorAll("[data-ch23]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var p = btn.getAttribute("data-ch23");
+      if (p === "remediated") ch23State = { locatedInMexico: true, sector: "manufacturedGoods", violatesFreedomOfAssociation: true, violatesCollectiveBargaining: false, mexicoReviewDays: 40, remediationAgreed: true, remediationCompletedTimely: true, panelDeterminesDenial: true, priorDenials: 2 };
+      else if (p === "offense1") ch23State = { locatedInMexico: true, sector: "manufacturedGoods", violatesFreedomOfAssociation: true, violatesCollectiveBargaining: false, mexicoReviewDays: 45, remediationAgreed: false, remediationCompletedTimely: false, panelDeterminesDenial: true, priorDenials: 0 };
+      else if (p === "offense2") ch23State = { locatedInMexico: true, sector: "manufacturedGoods", violatesFreedomOfAssociation: false, violatesCollectiveBargaining: true, mexicoReviewDays: 45, remediationAgreed: false, remediationCompletedTimely: false, panelDeterminesDenial: true, priorDenials: 1 };
+      else if (p === "offense3") ch23State = { locatedInMexico: true, sector: "manufacturedGoods", violatesFreedomOfAssociation: true, violatesCollectiveBargaining: true, mexicoReviewDays: 45, remediationAgreed: false, remediationCompletedTimely: false, panelDeterminesDenial: true, priorDenials: 2 };
+      else if (p === "late46") ch23State = { locatedInMexico: true, sector: "mining", violatesFreedomOfAssociation: true, violatesCollectiveBargaining: false, mexicoReviewDays: 46, remediationAgreed: true, remediationCompletedTimely: true, panelDeterminesDenial: true, priorDenials: 0 };
+      updateCh23();
+    });
+  });
+
+  // ==================== TAB 5A: CHAPTER 31 DISPUTE SETTLEMENT ====================
+  var ch31State = {
+    goodsCategory: "general",
+    consultationDays: 75,
+    panelMembers: 5,
+    initialReportDays: 150,
+    finalReportDays: 30,
+    complianceWindowDays: 45,
+    panelFoundBreach: true,
+    compliedWithin45Days: false,
+    nullificationImpairmentUSD: 250,
+    proposedRetaliationUSD: 400
+  };
+
+  function updateCh31() {
+    var d = ch31State;
+    document.getElementById("ch31-cat-general").classList.toggle("active", d.goodsCategory === "general");
+    document.getElementById("ch31-cat-perish").classList.toggle("active", d.goodsCategory === "perishable");
+    document.getElementById("ch31-harm").value = String(d.nullificationImpairmentUSD);
+    document.getElementById("ch31-proposed").value = String(d.proposedRetaliationUSD);
+    document.getElementById("ch31-consult").value = String(d.consultationDays);
+    document.getElementById("ch31-panel").value = String(d.panelMembers);
+    document.getElementById("ch31-breach").checked = d.panelFoundBreach;
+    document.getElementById("ch31-complied").checked = d.compliedWithin45Days;
+
+    var maxConsult = d.goodsCategory === "perishable" ? 30 : 75;
+    var totalDays = d.consultationDays + d.initialReportDays + d.finalReportDays + d.complianceWindowDays;
+    var validTimeline = d.consultationDays >= 30 && d.consultationDays <= maxConsult && d.initialReportDays <= 150 && d.finalReportDays <= 30 && d.complianceWindowDays <= 45;
+    var unlocked = d.panelMembers === 5 && d.panelFoundBreach && !d.compliedWithin45Days;
+    var authorized = unlocked ? Math.min(d.proposedRetaliationUSD, d.nullificationImpairmentUSD) : 0;
+    var capped = unlocked && d.proposedRetaliationUSD > d.nullificationImpairmentUSD;
+
+    var hero = document.getElementById("ch31-hero");
+    var rateEl = document.getElementById("ch31-rate");
+    var metaEl = document.getElementById("ch31-meta");
+
+    rateEl.textContent = "$" + authorized + "M USD";
+    if (authorized === 0) {
+      hero.className = "tariff-hero ok";
+      metaEl.textContent = d.compliedWithin45Days
+        ? "NO RETALIATION — Responding Party complied within the 45-day compliance window."
+        : (d.panelMembers !== 5 ? "NO RETALIATION — Art. 31.9 requires a valid 5-member panel." : (!d.panelFoundBreach ? "NO RETALIATION — Panel found no treaty breach." : "NO RETALIATION — Harm or proposed amount is $0."));
+    } else if (capped) {
+      hero.className = "tariff-hero warn";
+      metaEl.textContent = "EQUIVALENT-EFFECT CAP APPLIED — Proposed $" + d.proposedRetaliationUSD + "M capped strictly at $" + d.nullificationImpairmentUSD + "M harm.";
+    } else {
+      hero.className = "tariff-hero danger";
+      metaEl.textContent = "PROPORTIONAL RETALIATION AUTHORIZED — $" + authorized + "M <= $" + d.nullificationImpairmentUSD + "M nullification/impairment.";
+    }
+
+    renderPillRows(document.getElementById("ch31-checks"), [
+      { label: "Art. 31.9 Five-Member Panel (" + d.panelMembers + " / 5)", cls: d.panelMembers === 5 ? "pass" : "fail", tag: d.panelMembers === 5 ? "VALID (5)" : "INVALID" },
+      { label: "Total Statutory Timeline (" + totalDays + " days)", cls: validTimeline ? "pass" : "warn", tag: validTimeline ? (d.goodsCategory === "perishable" ? "<= 255d MAX" : "<= 300d MAX") : "OUT OF BOUNDS" },
+      { label: "Art. 31.19 Proportionality Cap (Auth <= Harm)", cls: "pass", tag: "$" + authorized + "M <= $" + d.nullificationImpairmentUSD + "M" }
+    ]);
+
+    var thms = [
+      { name: "Usmca.Chapter31.retaliation_bounded_by_harm", desc: "authorizedRetaliationUSD d <= nullificationImpairmentUSD (holds unconditionally).", kind: "safe" }
+    ];
+    if (validTimeline) {
+      thms.push({ name: "Usmca.Chapter31.total_dispute_timeline_bounds", desc: "30 <= totalDisputeDays d <= 300 (currently " + totalDays + " days).", kind: "safe" });
+      if (d.goodsCategory === "perishable") {
+        thms.push({ name: "Usmca.Chapter31.perishable_goods_max_timeline_255", desc: "Perishable goods fast-track caps total dispute duration at 255 days (45d faster).", kind: "safe" });
       }
+    }
+    if (d.compliedWithin45Days) thms.push({ name: "Usmca.Chapter31.retaliation_zero_if_compliant", desc: "Timely compliance within 45 days forces authorizedRetaliationUSD d = 0.", kind: "safe" });
+    if (!d.panelFoundBreach) thms.push({ name: "Usmca.Chapter31.retaliation_zero_if_no_breach", desc: "No panel breach finding forces authorizedRetaliationUSD d = 0.", kind: "safe" });
+    if (d.panelMembers !== 5) thms.push({ name: "Usmca.Chapter31.retaliation_zero_if_invalid_panel", desc: "Panel size != 5 cannot authorize retaliatory suspension of benefits.", kind: "cliff" });
+    if (capped) thms.push({ name: "Usmca.Chapter31.excessive_retaliation_capped_at_harm", desc: "Proposed retaliation exceeding harm is capped strictly at nullificationImpairmentUSD.", kind: "cliff" });
+    else if (unlocked && authorized > 0) thms.push({ name: "Usmca.Chapter31.proposed_within_harm_fully_authorized", desc: "Proposed retaliation <= harm is authorized in full.", kind: "cliff" });
+    renderTheorems(document.getElementById("ch31-theorems"), thms);
+
+    document.getElementById("ch31-struct").textContent =
+      "def dispute : StateDispute :=\n" +
+      "  { goodsCategory := ." + d.goodsCategory + ", consultationDays := " + d.consultationDays + ", panelMembers := " + d.panelMembers + "\n" +
+      "    initialReportDays := 150, finalReportDays := 30, complianceWindowDays := 45\n" +
+      "    panelFoundBreach := " + d.panelFoundBreach + ", compliedWithin45Days := " + d.compliedWithin45Days + "\n" +
+      "    nullificationImpairmentUSD := " + d.nullificationImpairmentUSD + ", proposedRetaliationUSD := " + d.proposedRetaliationUSD + " }\n" +
+      "-- authorizedRetaliationUSD dispute = " + authorized + "  (totalDisputeDays = " + totalDays + ")";
+  }
+
+  document.getElementById("ch31-cat-general").addEventListener("click", function () { ch31State.goodsCategory = "general"; ch31State.consultationDays = 75; updateCh31(); });
+  document.getElementById("ch31-cat-perish").addEventListener("click", function () { ch31State.goodsCategory = "perishable"; ch31State.consultationDays = 30; updateCh31(); });
+  document.getElementById("ch31-harm").addEventListener("input", function (e) { ch31State.nullificationImpairmentUSD = Math.max(0, Number(e.target.value) || 0); updateCh31(); });
+  document.getElementById("ch31-proposed").addEventListener("input", function (e) { ch31State.proposedRetaliationUSD = Math.max(0, Number(e.target.value) || 0); updateCh31(); });
+  document.getElementById("ch31-consult").addEventListener("input", function (e) { ch31State.consultationDays = Math.max(0, Number(e.target.value) || 0); updateCh31(); });
+  document.getElementById("ch31-panel").addEventListener("input", function (e) { ch31State.panelMembers = Math.max(0, Number(e.target.value) || 0); updateCh31(); });
+  document.getElementById("ch31-breach").addEventListener("change", function (e) { ch31State.panelFoundBreach = e.target.checked; updateCh31(); });
+  document.getElementById("ch31-complied").addEventListener("change", function (e) { ch31State.compliedWithin45Days = e.target.checked; updateCh31(); });
+
+  document.querySelectorAll("[data-ch31]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var p = btn.getAttribute("data-ch31");
+      if (p === "capped") ch31State = { goodsCategory: "general", consultationDays: 75, panelMembers: 5, initialReportDays: 150, finalReportDays: 30, complianceWindowDays: 45, panelFoundBreach: true, compliedWithin45Days: false, nullificationImpairmentUSD: 250, proposedRetaliationUSD: 400 };
+      else if (p === "proportional") ch31State = { goodsCategory: "general", consultationDays: 60, panelMembers: 5, initialReportDays: 150, finalReportDays: 30, complianceWindowDays: 45, panelFoundBreach: true, compliedWithin45Days: false, nullificationImpairmentUSD: 300, proposedRetaliationUSD: 180 };
+      else if (p === "complied") ch31State = { goodsCategory: "general", consultationDays: 75, panelMembers: 5, initialReportDays: 150, finalReportDays: 30, complianceWindowDays: 45, panelFoundBreach: true, compliedWithin45Days: true, nullificationImpairmentUSD: 500, proposedRetaliationUSD: 500 };
+      else if (p === "perishable") ch31State = { goodsCategory: "perishable", consultationDays: 30, panelMembers: 5, initialReportDays: 150, finalReportDays: 30, complianceWindowDays: 45, panelFoundBreach: true, compliedWithin45Days: false, nullificationImpairmentUSD: 120, proposedRetaliationUSD: 120 };
+      updateCh31();
+    });
+  });
+
+  // ==================== TAB 5B: CHAPTER 34 SUNSET ====================
+  var reviewYears = [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035];
+  var ch34Votes = reviewYears.map(function () { return { us: true, mx: true, ca: true }; });
+
+  function isUnanimous(v) { return v.us && v.mx && v.ca; }
+
+  function stepReview(st, v) {
+    if (st.phase.tag === "terminated") return { currentYear: st.phase.year, phase: { tag: "terminated", year: st.phase.year } };
+    if (st.phase.tag === "extended") return { currentYear: st.currentYear + 1, phase: { tag: "extended", year: st.phase.year } };
+    if (st.phase.tag === "initialPeriod") {
+      if (isUnanimous(v)) return { currentYear: st.currentYear + 1, phase: { tag: "extended", year: st.currentYear + 16 } };
       return { currentYear: st.currentYear + 1, phase: { tag: "annualReview", year: 2036 } };
     }
-    // annualReview
-    if (isUnanimous(v)) {
-      return { currentYear: st.currentYear + 1, phase: { tag: "extended", year: st.currentYear + 16 } };
-    }
-    if (st.currentYear + 1 >= st.phase.year) {
-      return { currentYear: st.phase.year, phase: { tag: "terminated", year: st.phase.year } };
-    }
+    if (isUnanimous(v)) return { currentYear: st.currentYear + 1, phase: { tag: "extended", year: st.currentYear + 16 } };
+    if (st.currentYear + 1 >= st.phase.year) return { currentYear: st.phase.year, phase: { tag: "terminated", year: st.phase.year } };
     return { currentYear: st.currentYear + 1, phase: { tag: "annualReview", year: st.phase.year } };
   }
 
@@ -1392,12 +1878,9 @@
       pill.textContent = formatPhase(nextSt.phase);
       tdPhase.appendChild(pill);
       tr.appendChild(tdPhase);
-
       tbody.appendChild(tr);
 
-      traceLines.push(
-        yr + ": { us := " + v.us + ", mx := " + v.mx + ", ca := " + v.ca + " } -> " + formatPhase(nextSt.phase)
-      );
+      traceLines.push(yr + ": { us := " + v.us + ", mx := " + v.mx + ", ca := " + v.ca + " } -> " + formatPhase(nextSt.phase));
       st = nextSt;
     });
 
@@ -1421,47 +1904,14 @@
 
     var thms = [];
     if (renewedIn2026) {
-      thms.push({
-        name: "Usmca.Chapter34.unanimous_2026_extends_to_2042",
-        desc: "Unanimous 3-party confirmation at the 2026 Joint Review extends USMCA to .extended 2042.",
-        kind: "safe"
-      });
-      thms.push({
-        name: "Usmca.Chapter34.extended_persists",
-        desc: "Once .extended 2042 is reached, the extended phase persists across all remaining steps in the window.",
-        kind: "safe"
-      });
+      thms.push({ name: "Usmca.Chapter34.unanimous_2026_extends_to_2042", desc: "Unanimous 3-party confirmation at 2026 Joint Review extends USMCA to .extended 2042.", kind: "safe" });
+      thms.push({ name: "Usmca.Chapter34.extended_persists", desc: "Once extended, the extended phase persists across all remaining steps.", kind: "safe" });
     }
-    if (enteredAnnualReview2026) {
-      thms.push({
-        name: "Usmca.Chapter34.single_dissent_2026_locks_annual_review",
-        desc: "Any single Party withholding confirmation in 2026 locks USMCA into .annualReview 2036.",
-        kind: "cliff"
-      });
-    }
-    if (rescueYear !== null) {
-      thms.push({
-        name: "Usmca.Chapter34.late_unanimity_rescues_before_sunset",
-        desc: "Unanimous confirmation in " + rescueYear + " rescues USMCA from annual review and extends it to .extended " + (rescueYear + 16) + ".",
-        kind: "safe"
-      });
-    }
+    if (enteredAnnualReview2026) thms.push({ name: "Usmca.Chapter34.single_dissent_2026_locks_annual_review", desc: "Any single Party withholding confirmation in 2026 locks USMCA into .annualReview 2036.", kind: "cliff" });
+    if (rescueYear !== null) thms.push({ name: "Usmca.Chapter34.late_unanimity_rescues_before_sunset", desc: "Unanimous confirmation in " + rescueYear + " rescues USMCA to .extended " + (rescueYear + 16) + ".", kind: "safe" });
     if (st.phase.tag === "terminated") {
-      thms.push({
-        name: "Usmca.Chapter34.no_unanimity_2026_to_2035_guarantees_2036_termination",
-        desc: "All 10 reviews (2026-2035) without unanimity guarantee .terminated 2036.",
-        kind: "cliff"
-      });
-      thms.push({
-        name: "Usmca.Chapter34.annual_review_without_unanimity_reaches_sunset",
-        desc: "From .annualReview 2036 at 2027, 9 consecutive non-unanimous reviews reach .terminated 2036.",
-        kind: "cliff"
-      });
-      thms.push({
-        name: "Usmca.Chapter34.terminated_is_absorbing",
-        desc: "Once .terminated 2036 is reached, no subsequent Art. 34.7 votes can revive the treaty.",
-        kind: "cliff"
-      });
+      thms.push({ name: "Usmca.Chapter34.no_unanimity_2026_to_2035_guarantees_2036_termination", desc: "All 10 reviews (2026-2035) without unanimity guarantee .terminated 2036.", kind: "cliff" });
+      thms.push({ name: "Usmca.Chapter34.terminated_is_absorbing", desc: "Once .terminated 2036 is reached, no subsequent Art. 34.7 votes can revive the treaty.", kind: "cliff" });
     }
 
     renderTheorems(document.getElementById("ch34-theorems"), thms);
@@ -1471,26 +1921,20 @@
   document.querySelectorAll("[data-ch34]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var mode = btn.getAttribute("data-ch34");
-      if (mode === "renew2026") {
-        ch34Votes = reviewYears.map(function () { return { us: true, mx: true, ca: true }; });
-      } else if (mode === "sunset2036") {
-        ch34Votes = reviewYears.map(function () { return { us: false, mx: true, ca: true }; });
-      } else if (mode === "rescue2031") {
-        ch34Votes = reviewYears.map(function (yr) {
-          return yr < 2031 ? { us: false, mx: true, ca: true } : { us: true, mx: true, ca: true };
-        });
-      } else if (mode === "rescue2035") {
-        ch34Votes = reviewYears.map(function (yr) {
-          return yr < 2035 ? { us: false, mx: true, ca: true } : { us: true, mx: true, ca: true };
-        });
-      }
+      if (mode === "renew2026") ch34Votes = reviewYears.map(function () { return { us: true, mx: true, ca: true }; });
+      else if (mode === "sunset2036") ch34Votes = reviewYears.map(function () { return { us: false, mx: true, ca: true }; });
+      else if (mode === "rescue2031") ch34Votes = reviewYears.map(function (yr) { return yr < 2031 ? { us: false, mx: true, ca: true } : { us: true, mx: true, ca: true }; });
+      else if (mode === "rescue2035") ch34Votes = reviewYears.map(function (yr) { return yr < 2035 ? { us: false, mx: true, ca: true } : { us: true, mx: true, ca: true }; });
       updateCh34();
     });
   });
 
-  // Initial render
+  // Initial render across all 5 tabs
   updateCh4();
+  updateCh14();
   updateCh19();
+  updateCh23();
+  updateCh31();
   updateCh34();
 })();
 </script>
