@@ -48,4 +48,4 @@ lake clean && lake build
 
 ## License
 
-MIT License. Copyright (c) 2026 Santiago Beristain / Paramant.
+MIT License. Copyright (c) 2026 santiberis / Paramant.
