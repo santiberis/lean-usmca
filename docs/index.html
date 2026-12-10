@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>lean-usmca — USMCA 2026 Tariff Cliff &amp; Sunset Simulator</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --surface: #121826;
+    --surface-2: #192234;
+    --border: #263248;
+    --text: #e6edf7;
+    --muted: #8fa1be;
+    --accent: #38bdf8;
+    --accent-dim: rgba(56, 189, 248, 0.14);
+    --green: #34d399;
+    --green-bg: rgba(52, 211, 153, 0.12);
+    --amber: #fbbf24;
+    --amber-bg: rgba(251, 191, 36, 0.12);
+    --red: #f87171;
+    --red-bg: rgba(248, 113, 113, 0.14);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+  }
+
+  .title-block h1 {
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .title-block h1 span {
+    color: var(--accent);
+    font-family: var(--mono);
+    font-weight: 600;
+  }
+
+  .title-block p {
+    color: var(--muted);
+    font-size: 0.92rem;
+    margin-top: 4px;
+  }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .badge {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .badge.verified {
+    color: var(--green);
+    border-color: rgba(52, 211, 153, 0.35);
+    background: var(--green-bg);
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .tab-btn {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .tab-btn:hover {
+    color: var(--text);
+    border-color: #3a4c6e;
+  }
+
+  .tab-btn.active {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 860px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .card h2 {
+    font-size: 1.05rem;
+    margin-bottom: 4px;
+    font-weight: 650;
+  }
+
+  .card .subtitle {
+    color: var(--muted);
+    font-size: 0.84rem;
+    margin-bottom: 16px;
+  }
+
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .preset-btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 0.78rem;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .preset-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-dim);
+  }
+
+  .seg-control {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .seg-btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .seg-btn.active {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .slider-group {
+    margin-bottom: 16px;
+  }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+    font-size: 0.88rem;
+  }
+
+  .slider-label {
+    font-weight: 600;
+  }
+
+  .slider-threshold {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin-left: 6px;
+  }
+
+  .slider-value {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+
+  .slider-value.pass { color: var(--green); }
+  .slider-value.fail { color: var(--red); }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .tariff-hero {
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+  }
+
+  .tariff-hero.ok {
+    background: var(--green-bg);
+    border-color: rgba(52, 211, 153, 0.4);
+  }
+
+  .tariff-hero.warn {
+    background: var(--amber-bg);
+    border-color: rgba(251, 191, 36, 0.4);
+  }
+
+  .tariff-hero.danger {
+    background: var(--red-bg);
+    border-color: rgba(248, 113, 113, 0.45);
+  }
+
+  .tariff-rate {
+    font-size: 2.3rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    font-family: var(--mono);
+    line-height: 1.1;
+  }
+
+  .tariff-hero.ok .tariff-rate { color: var(--green); }
+  .tariff-hero.warn .tariff-rate { color: var(--amber); }
+  .tariff-hero.danger .tariff-rate { color: var(--red); }
+
+  .tariff-meta {
+    font-size: 0.86rem;
+    color: var(--text);
+    margin-top: 6px;
+  }
+
+  .pillar-list {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .pillar-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    font-size: 0.84rem;
+    border: 1px solid var(--border);
+  }
+
+  .pill {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .pill.pass { background: var(--green-bg); color: var(--green); }
+  .pill.fail { background: var(--red-bg); color: var(--red); }
+  .pill.info { background: var(--accent-dim); color: var(--accent); }
+  .pill.warn { background: var(--amber-bg); color: var(--amber); }
+
+  .theorem-box {
+    background: #0d1320;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-top: 12px;
+  }
+
+  .theorem-box h3 {
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .theorem-item {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    margin-bottom: 6px;
+    border-left: 3px solid var(--accent);
+  }
+
+  .theorem-item:last-child { margin-bottom: 0; }
+  .theorem-item.cliff { border-left-color: var(--red); }
+  .theorem-item.safe { border-left-color: var(--green); }
+  .theorem-item .thm-name { color: var(--accent); font-weight: 700; }
+  .theorem-item.cliff .thm-name { color: var(--red); }
+  .theorem-item.safe .thm-name { color: var(--green); }
+  .theorem-item .thm-desc {
+    display: block;
+    font-family: var(--sans);
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  pre.lean-code {
+    background: #080c14;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: #c9d8f0;
+    overflow-x: auto;
+    margin-top: 12px;
+    line-height: 1.45;
+  }
+
+  /* Chapter 19 toggles */
+  .toggle-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .toggle-title {
+    font-weight: 650;
+    font-size: 0.9rem;
+  }
+
+  .toggle-art {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+    margin-right: 6px;
+  }
+
+  .toggle-desc {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .sub-toggle {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+
+  .switch input { opacity: 0; width: 0; height: 0; }
+
+  .slider-switch {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #2b3852;
+    transition: 0.18s;
+    border-radius: 24px;
+  }
+
+  .slider-switch:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #e6edf7;
+    transition: 0.18s;
+    border-radius: 50%;
+  }
+
+  .switch input:checked + .slider-switch { background-color: var(--accent); }
+  .switch input:checked + .slider-switch.danger-on { background-color: var(--red); }
+  .switch input:checked + .slider-switch.safe-on { background-color: var(--green); }
+  .switch input:checked + .slider-switch:before { transform: translateX(20px); }
+
+  .party-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .party-btn {
+    flex: 1;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px;
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .party-btn.active {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* Chapter 34 table */
+  .timeline-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+    margin-top: 12px;
+  }
+
+  .timeline-table th,
+  .timeline-table td {
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+
+  .timeline-table th {
+    color: var(--muted);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .vote-btn {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    min-width: 48px;
+  }
+
+  .vote-btn.yes {
+    background: var(--green-bg);
+    color: var(--green);
+    border-color: rgba(52, 211, 153, 0.4);
+  }
+
+  .vote-btn.no {
+    background: var(--red-bg);
+    color: var(--red);
+    border-color: rgba(248, 113, 113, 0.45);
+  }
+
+  .vote-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .phase-code {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+  }
+
+  .row-dim { opacity: 0.55; }
+
+  footer {
+    margin-top: 36px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.8rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  footer code {
+    font-family: var(--mono);
+    color: var(--text);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title-block">
+      <h1><span>lean-usmca</span> — USMCA 2026 Tariff Cliff &amp; Sunset Simulator</h1>
+      <p>Interactive simulator backed 1-to-1 by machine-checked Lean 4.36.0 proofs of USMCA / T-MEC Chapters 4, 19, and 34.</p>
+    </div>
+    <div class="badges">
+      <span class="badge verified">Lean 4.36.0 Kernel Verified</span>
+      <span class="badge">Zero Mathlib &middot; Zero sorry</span>
+      <span class="badge">MIT License</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="ch4" role="tab" aria-selected="true">1. Ch. 4 Auto Tariff Cliff</button>
+    <button class="tab-btn" data-tab="ch19" role="tab" aria-selected="false">2. Ch. 19 Digital Trade</button>
+    <button class="tab-btn" data-tab="ch34" role="tab" aria-selected="false">3. Art. 34.7 2026 Review &amp; Sunset</button>
+  </nav>
+
+  <!-- ==================== TAB 1: CHAPTER 4 ==================== -->
+  <section id="tab-ch4" class="tab-panel active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Automotive Rules of Origin (Appendix to Annex 4-B)</h2>
+        <p class="subtitle">Adjust the 5 quantitative pillars. Failing any single pillar by 1% or $0.01/hr triggers the full U.S. MFN tariff cliff.</p>
+
+        <div class="presets">
+          <button class="preset-btn" data-preset="boundary-car">Boundary Passenger (0%)</button>
+          <button class="preset-btn" data-preset="boundary-truck">Boundary Light Truck (0%)</button>
+          <button class="preset-btn" data-preset="cliff-42-lvc">42% LVC Classification Cliff</button>
+          <button class="preset-btn" data-preset="cliff-wage">$15.99/hr Wage Cliff</button>
+          <button class="preset-btn" data-preset="cliff-rvc">74% RVC 1% Cliff</button>
+          <button class="preset-btn" data-preset="cliff-steel">69% Steel Cliff</button>
+        </div>
+
+        <div class="seg-control">
+          <button class="seg-btn active" id="vc-passenger" data-vc="passengerVehicle">Passenger Vehicle (LVC &ge; 40%, MFN 2.5%)</button>
+          <button class="seg-btn" id="vc-truck" data-vc="lightTruck">Light Truck (LVC &ge; 45%, MFN 25.0%)</button>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <div><span class="slider-label">Regional Value Content (RVC)</span><span class="slider-threshold">Art. 3 &ge; 75%</span></div>
+            <span class="slider-value" id="val-rvc">75%</span>
+          </div>
+          <input type="range" id="in-rvc" min="50" max="100" step="1" value="75">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <div><span class="slider-label">North American Steel</span><span class="slider-threshold">Art. 6 &ge; 70%</span></div>
+            <span class="slider-value" id="val-steel">70%</span>
+          </div>
+          <input type="range" id="in-steel" min="40" max="100" step="1" value="70">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <div><span class="slider-label">North American Aluminum</span><span class="slider-threshold">Art. 6 &ge; 70%</span></div>
+            <span class="slider-value" id="val-alum">70%</span>
+          </div>
+          <input type="range" id="in-alum" min="40" max="100" step="1" value="70">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <div><span class="slider-label">Labor Value Content (LVC)</span><span class="slider-threshold" id="lbl-lvc-thresh">Art. 7 &ge; 40%</span></div>
+            <span class="slider-value" id="val-lvc">40%</span>
+          </div>
+          <input type="range" id="in-lvc" min="20" max="80" step="1" value="40">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <div><span class="slider-label">High-Wage Assembly Base Wage</span><span class="slider-threshold">Art. 7 &ge; $16.00/hr (1600&cent;)</span></div>
+            <span class="slider-value" id="val-wage">$16.00/hr</span>
+          </div>
+          <input type="range" id="in-wage" min="1400" max="2200" step="1" value="1600">
+        </div>
+
+        <pre class="lean-code" id="ch4-struct"></pre>
+      </div>
+
+      <div class="card">
+        <h2>Applicable Tariff &amp; Triggered Lean 4 Theorems</h2>
+        <p class="subtitle">Evaluated via <code>Usmca.Chapter4.applicableTariffBps</code></p>
+
+        <div class="tariff-hero ok" id="ch4-hero">
+          <div class="tariff-rate" id="ch4-rate">0.0%</div>
+          <div class="tariff-meta" id="ch4-meta">0 bps &mdash; Preferential USMCA Originating Duty</div>
+        </div>
+
+        <div class="pillar-list" id="ch4-pillars"></div>
+
+        <div class="theorem-box">
+          <h3>Exact Lean 4 Theorems Triggered</h3>
+          <div id="ch4-theorems"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: CHAPTER 19 ==================== -->
+  <section id="tab-ch19" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Digital Trade Compliance Checker (Chapter 19)</h2>
+        <p class="subtitle">Configure a domestic regulatory or fiscal <code>DigitalMeasure</code> across Arts. 19.3, 19.11, 19.12, and 19.16.</p>
+
+        <div class="party-row">
+          <button class="party-btn active" data-party="US">.US</button>
+          <button class="party-btn" data-party="MX">.MX</button>
+          <button class="party-btn" data-party="CA">.CA</button>
+        </div>
+
+        <div class="toggle-card">
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-title"><span class="toggle-art">Art. 19.3</span>Customs Duty on Electronic Transmissions</div>
+              <div class="toggle-desc">Impose a positive customs duty (bps &gt; 0) on electronically transmitted content.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="ch19-duty">
+              <span class="slider-switch danger-on"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="toggle-card">
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-title"><span class="toggle-art">Art. 19.11</span>Cross-Border Data Transfer Restriction</div>
+              <div class="toggle-desc">Restrict transfer of information by electronic means across Party borders.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="ch19-data">
+              <span class="slider-switch danger-on"></span>
+            </label>
+          </div>
+          <div class="sub-toggle">
+            <span>Art. 19.11.2 Safe Harbor: <code>legitimatePublicPolicyException</code></span>
+            <label class="switch">
+              <input type="checkbox" id="ch19-policy">
+              <span class="slider-switch safe-on"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="toggle-card">
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-title"><span class="toggle-art">Art. 19.12</span>Forced Local Computing Facilities</div>
+              <div class="toggle-desc">Require using or locating servers in-territory. <strong>Strict ban:</strong> no public-policy exception in Art. 19.12.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="ch19-local">
+              <span class="slider-switch danger-on"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="toggle-card">
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-title"><span class="toggle-art">Art. 19.16</span>Mandated Source Code / Algorithm Disclosure</div>
+              <div class="toggle-desc">Require transfer of or access to proprietary source code or algorithms.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="ch19-source">
+              <span class="slider-switch danger-on"></span>
+            </label>
+          </div>
+          <div class="sub-toggle">
+            <span>Art. 19.16.2 Safe Harbor: <code>regulatoryOrJudicialRemediation</code></span>
+            <label class="switch">
+              <input type="checkbox" id="ch19-judicial">
+              <span class="slider-switch safe-on"></span>
+            </label>
+          </div>
+        </div>
+
+        <pre class="lean-code" id="ch19-struct"></pre>
+      </div>
+
+      <div class="card">
+        <h2>Violation Detector Output</h2>
+        <p class="subtitle">Evaluated via <code>Usmca.Chapter19.detectViolations</code></p>
+
+        <div class="tariff-hero ok" id="ch19-hero">
+          <div class="tariff-rate" id="ch19-status">COMPLIANT</div>
+          <div class="tariff-meta" id="ch19-meta">0 / 4 violations &mdash; <code>detectViolations m = []</code></div>
+        </div>
+
+        <div class="pillar-list" id="ch19-violations"></div>
+
+        <div class="theorem-box">
+          <h3>Exact Lean 4 Theorems Triggered</h3>
+          <div id="ch19-theorems"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: CHAPTER 34 ==================== -->
+  <section id="tab-ch34" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>2026 Joint Review &amp; 2036 Sunset State Machine (Art. 34.7)</h2>
+        <p class="subtitle">Toggle US, MX, and CA written confirmations year by year (2026&ndash;2035). Entry into force: July 1, 2020 (16-year term).</p>
+
+        <div class="presets">
+          <button class="preset-btn" data-ch34="renew2026">2026 Unanimous Renewal (&rarr; 2042)</button>
+          <button class="preset-btn" data-ch34="sunset2036">10-Year Standoff (&rarr; Terminated 2036)</button>
+          <button class="preset-btn" data-ch34="rescue2031">2026 Dissent, 2031 Rescue (&rarr; 2047)</button>
+          <button class="preset-btn" data-ch34="rescue2035">2035 Last-Chance Rescue (&rarr; 2051)</button>
+        </div>
+
+        <table class="timeline-table">
+          <thead>
+            <tr>
+              <th>Review Year</th>
+              <th>US</th>
+              <th>MX</th>
+              <th>CA</th>
+              <th>Phase After Step</th>
+            </tr>
+          </thead>
+          <tbody id="ch34-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Terminal Treaty State &amp; Theorems</h2>
+        <p class="subtitle">Evaluated via <code>Usmca.Chapter34.runSchedule initialState2026 votes</code></p>
+
+        <div class="tariff-hero ok" id="ch34-hero">
+          <div class="tariff-rate" id="ch34-phase">.extended 2042</div>
+          <div class="tariff-meta" id="ch34-meta">Unanimous confirmation at the July 2026 Joint Review extends USMCA for 16 years.</div>
+        </div>
+
+        <div class="theorem-box">
+          <h3>Exact Lean 4 Theorems Triggered</h3>
+          <div id="ch34-theorems"></div>
+        </div>
+
+        <pre class="lean-code" id="ch34-trace"></pre>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Source: <code>Usmca/Chapter4_AutoOrigin.lean</code> &middot; <code>Usmca/Chapter19_DigitalTrade.lean</code> &middot; <code>Usmca/Chapter34_Review2026.lean</code></span>
+    <span>MIT License &copy; 2026 Santiago Beristain / Paramant</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ==================== TAB NAVIGATION ====================
+  var tabButtons = document.querySelectorAll(".tab-btn");
+  var tabPanels = {
+    ch4: document.getElementById("tab-ch4"),
+    ch19: document.getElementById("tab-ch19"),
+    ch34: document.getElementById("tab-ch34")
+  };
+
+  tabButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var target = btn.getAttribute("data-tab");
+      tabButtons.forEach(function (b) {
+        var active = b === btn;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      Object.keys(tabPanels).forEach(function (k) {
+        tabPanels[k].classList.toggle("active", k === target);
+      });
+    });
+  });
+
+  function renderTheorems(container, items) {
+    container.innerHTML = "";
+    items.forEach(function (it) {
+      var div = document.createElement("div");
+      div.className = "theorem-item " + (it.kind || "");
+      var nameSpan = document.createElement("span");
+      nameSpan.className = "thm-name";
+      nameSpan.textContent = it.name;
+      var descSpan = document.createElement("span");
+      descSpan.className = "thm-desc";
+      descSpan.textContent = it.desc;
+      div.appendChild(nameSpan);
+      div.appendChild(descSpan);
+      container.appendChild(div);
+    });
+  }
+
+  // ==================== TAB 1: CHAPTER 4 ====================
+  var ch4State = {
+    vehicleClass: "passengerVehicle",
+    rvcPct: 75,
+    steelPct: 70,
+    aluminumPct: 70,
+    lvcPct: 40,
+    avgHourlyWageCents: 1600
+  };
+
+  var inRvc = document.getElementById("in-rvc");
+  var inSteel = document.getElementById("in-steel");
+  var inAlum = document.getElementById("in-alum");
+  var inLvc = document.getElementById("in-lvc");
+  var inWage = document.getElementById("in-wage");
+
+  function lvcThreshold(vc) {
+    return vc === "passengerVehicle" ? 40 : 45;
+  }
+
+  function mfnTariffBps(vc) {
+    return vc === "passengerVehicle" ? 250 : 2500;
+  }
+
+  function qualifiesOrigin(s) {
+    return (
+      s.rvcPct >= 75 &&
+      s.steelPct >= 70 &&
+      s.aluminumPct >= 70 &&
+      s.lvcPct >= lvcThreshold(s.vehicleClass) &&
+      s.avgHourlyWageCents >= 1600
+    );
+  }
+
+  function applicableTariffBps(s) {
+    return qualifiesOrigin(s) ? 0 : mfnTariffBps(s.vehicleClass);
+  }
+
+  function formatDollars(cents) {
+    var d = Math.floor(cents / 100);
+    var c = cents % 100;
+    return "$" + d + "." + (c < 10 ? "0" + c : String(c)) + "/hr";
+  }
+
+  function updateCh4() {
+    var s = ch4State;
+    var lvcMin = lvcThreshold(s.vehicleClass);
+    var qual = qualifiesOrigin(s);
+    var bps = applicableTariffBps(s);
+
+    inRvc.value = String(s.rvcPct);
+    inSteel.value = String(s.steelPct);
+    inAlum.value = String(s.aluminumPct);
+    inLvc.value = String(s.lvcPct);
+    inWage.value = String(s.avgHourlyWageCents);
+
+    document.getElementById("vc-passenger").classList.toggle("active", s.vehicleClass === "passengerVehicle");
+    document.getElementById("vc-truck").classList.toggle("active", s.vehicleClass === "lightTruck");
+    document.getElementById("lbl-lvc-thresh").textContent = "Art. 7 >= " + lvcMin + "%";
+
+    var setVal = function (id, text, ok) {
+      var el = document.getElementById(id);
+      el.textContent = text;
+      el.className = "slider-value " + (ok ? "pass" : "fail");
+    };
+    setVal("val-rvc", s.rvcPct + "%", s.rvcPct >= 75);
+    setVal("val-steel", s.steelPct + "%", s.steelPct >= 70);
+    setVal("val-alum", s.aluminumPct + "%", s.aluminumPct >= 70);
+    setVal("val-lvc", s.lvcPct + "%", s.lvcPct >= lvcMin);
+    setVal("val-wage", formatDollars(s.avgHourlyWageCents), s.avgHourlyWageCents >= 1600);
+
+    var hero = document.getElementById("ch4-hero");
+    var rateEl = document.getElementById("ch4-rate");
+    var metaEl = document.getElementById("ch4-meta");
+
+    if (bps === 0) {
+      hero.className = "tariff-hero ok";
+      rateEl.textContent = "0.0%";
+      metaEl.textContent = "0 bps — Preferential USMCA Originating Duty (All 5 Pillars Satisfied)";
+    } else if (bps === 250) {
+      hero.className = "tariff-hero warn";
+      rateEl.textContent = "2.5%";
+      metaEl.textContent = "250 bps — U.S. MFN Tariff Cliff (Non-Qualifying Passenger Vehicle)";
+    } else {
+      hero.className = "tariff-hero danger";
+      rateEl.textContent = "25.0%";
+      metaEl.textContent = "2500 bps — U.S. MFN \"Chicken Tax\" Cliff (Non-Qualifying Light Truck)";
+    }
+
+    var pillars = [
+      { label: "Art. 3 Regional Value Content (RVC)", val: s.rvcPct + "% / 75%", ok: s.rvcPct >= 75 },
+      { label: "Art. 6 North American Steel", val: s.steelPct + "% / 70%", ok: s.steelPct >= 70 },
+      { label: "Art. 6 North American Aluminum", val: s.aluminumPct + "% / 70%", ok: s.aluminumPct >= 70 },
+      { label: "Art. 7 Labor Value Content (LVC)", val: s.lvcPct + "% / " + lvcMin + "%", ok: s.lvcPct >= lvcMin },
+      { label: "Art. 7 High-Wage Base Rate", val: formatDollars(s.avgHourlyWageCents) + " / $16.00/hr", ok: s.avgHourlyWageCents >= 1600 }
+    ];
+
+    var pillarsEl = document.getElementById("ch4-pillars");
+    pillarsEl.innerHTML = "";
+    pillars.forEach(function (p) {
+      var row = document.createElement("div");
+      row.className = "pillar-row";
+      var left = document.createElement("span");
+      left.textContent = p.label + " (" + p.val + ")";
+      var pill = document.createElement("span");
+      pill.className = "pill " + (p.ok ? "pass" : "fail");
+      pill.textContent = p.ok ? "PASS" : "FAIL";
+      row.appendChild(left);
+      row.appendChild(pill);
+      pillarsEl.appendChild(row);
+    });
+
+    var thms = [];
+    if (qual) {
+      thms.push({
+        name: "Usmca.Chapter4.preferential_zero_tariff_iff",
+        desc: "applicableTariffBps s = 0 <-> qualifiesOrigin s (exact iff characterization).",
+        kind: "safe"
+      });
+      if (s.vehicleClass === "passengerVehicle" && s.rvcPct === 75 && s.steelPct === 70 && s.aluminumPct === 70 && s.lvcPct === 40 && s.avgHourlyWageCents === 1600) {
+        thms.push({
+          name: "Usmca.Chapter4.boundary_passenger_zero_duty",
+          desc: "Exact boundary witness for passenger vehicles: (75, 70, 70, 40, 1600) -> 0 bps.",
+          kind: "safe"
+        });
+      }
+      if (s.vehicleClass === "lightTruck" && s.rvcPct === 75 && s.steelPct === 70 && s.aluminumPct === 70 && s.lvcPct === 45 && s.avgHourlyWageCents === 1600) {
+        thms.push({
+          name: "Usmca.Chapter4.boundary_light_truck_zero_duty",
+          desc: "Exact boundary witness for light trucks: (75, 70, 70, 45, 1600) -> 0 bps.",
+          kind: "safe"
+        });
+      }
+      if (s.vehicleClass === "lightTruck") {
+        thms.push({
+          name: "Usmca.Chapter4.light_truck_stricter_than_passenger",
+          desc: "Light truck qualification strictly implies passenger vehicle qualification under identical metrics.",
+          kind: "safe"
+        });
+      }
+      if (s.vehicleClass === "passengerVehicle" && s.lvcPct >= 40 && s.lvcPct < 45) {
+        thms.push({
+          name: "Usmca.Chapter4.classification_cliff_42_lvc",
+          desc: "Classification cliff zone (40%-44% LVC): 0% as passengerVehicle, but 25.0% (2500 bps) Chicken Tax if reclassified as lightTruck!",
+          kind: "cliff"
+        });
+      }
+    } else {
+      if (s.vehicleClass === "passengerVehicle") {
+        thms.push({
+          name: "Usmca.Chapter4.mfn_cliff_passenger",
+          desc: "Non-qualifying passenger vehicle pays the full 2.5% (250 bps) MFN tariff.",
+          kind: "cliff"
+        });
+      } else {
+        thms.push({
+          name: "Usmca.Chapter4.mfn_cliff_light_truck",
+          desc: "Non-qualifying light truck pays the full 25.0% (2500 bps) Chicken Tax.",
+          kind: "cliff"
+        });
+      }
+      if (s.rvcPct === 74) {
+        thms.push({
+          name: s.vehicleClass === "passengerVehicle"
+            ? "Usmca.Chapter4.rvc_one_pct_cliff_passenger"
+            : "Usmca.Chapter4.rvc_one_pct_cliff_light_truck",
+          desc: "1% RVC Cliff: 74% RVC triggers full MFN duty regardless of steel, aluminum, LVC, or wage.",
+          kind: "cliff"
+        });
+      }
+      if (s.steelPct === 69) {
+        thms.push({
+          name: "Usmca.Chapter4.steel_one_pct_cliff",
+          desc: "1% Steel Cliff: 69% North American steel triggers full MFN tariff.",
+          kind: "cliff"
+        });
+      }
+      if (s.aluminumPct === 69) {
+        thms.push({
+          name: "Usmca.Chapter4.aluminum_one_pct_cliff",
+          desc: "1% Aluminum Cliff: 69% North American aluminum triggers full MFN tariff.",
+          kind: "cliff"
+        });
+      }
+      if (s.vehicleClass === "passengerVehicle" && s.lvcPct === 39) {
+        thms.push({
+          name: "Usmca.Chapter4.lvc_one_pct_cliff_passenger",
+          desc: "1% LVC Cliff (Passenger): 39% LVC triggers full 2.5% MFN duty.",
+          kind: "cliff"
+        });
+      }
+      if (s.vehicleClass === "lightTruck" && s.lvcPct === 44) {
+        thms.push({
+          name: "Usmca.Chapter4.lvc_one_pct_cliff_light_truck",
+          desc: "1% LVC Cliff (Light Truck): 44% LVC triggers full 25.0% Chicken Tax.",
+          kind: "cliff"
+        });
+      }
+      if (s.avgHourlyWageCents === 1599) {
+        thms.push({
+          name: "Usmca.Chapter4.wage_one_cent_cliff",
+          desc: "$0.01/hr Wage Cliff: $15.99/hr (1599 cents) triggers full MFN duty for any vehicle class.",
+          kind: "cliff"
+        });
+      }
+      if (s.vehicleClass === "lightTruck" && s.lvcPct >= 40 && s.lvcPct < 45 &&
+          s.rvcPct >= 75 && s.steelPct >= 70 && s.aluminumPct >= 70 && s.avgHourlyWageCents >= 1600) {
+        thms.push({
+          name: "Usmca.Chapter4.classification_cliff_42_lvc",
+          desc: "Classification Cliff Witness: Same shipment pays 0% as .passengerVehicle but 25.0% (2500 bps) as .lightTruck!",
+          kind: "cliff"
+        });
+      }
+    }
+
+    renderTheorems(document.getElementById("ch4-theorems"), thms);
+
+    document.getElementById("ch4-struct").textContent =
+      "def shipment : AutoShipment :=\n" +
+      "  { vehicleClass := ." + s.vehicleClass + "\n" +
+      "    rvcPct := " + s.rvcPct + ", steelPct := " + s.steelPct + ", aluminumPct := " + s.aluminumPct + "\n" +
+      "    lvcPct := " + s.lvcPct + ", avgHourlyWageCents := " + s.avgHourlyWageCents + " }\n" +
+      "-- applicableTariffBps shipment = " + bps;
+  }
+
+  document.getElementById("vc-passenger").addEventListener("click", function () {
+    ch4State.vehicleClass = "passengerVehicle";
+    updateCh4();
+  });
+  document.getElementById("vc-truck").addEventListener("click", function () {
+    ch4State.vehicleClass = "lightTruck";
+    updateCh4();
+  });
+
+  inRvc.addEventListener("input", function () { ch4State.rvcPct = Number(inRvc.value); updateCh4(); });
+  inSteel.addEventListener("input", function () { ch4State.steelPct = Number(inSteel.value); updateCh4(); });
+  inAlum.addEventListener("input", function () { ch4State.aluminumPct = Number(inAlum.value); updateCh4(); });
+  inLvc.addEventListener("input", function () { ch4State.lvcPct = Number(inLvc.value); updateCh4(); });
+  inWage.addEventListener("input", function () { ch4State.avgHourlyWageCents = Number(inWage.value); updateCh4(); });
+
+  document.querySelectorAll("[data-preset]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var p = btn.getAttribute("data-preset");
+      if (p === "boundary-car") {
+        ch4State = { vehicleClass: "passengerVehicle", rvcPct: 75, steelPct: 70, aluminumPct: 70, lvcPct: 40, avgHourlyWageCents: 1600 };
+      } else if (p === "boundary-truck") {
+        ch4State = { vehicleClass: "lightTruck", rvcPct: 75, steelPct: 70, aluminumPct: 70, lvcPct: 45, avgHourlyWageCents: 1600 };
+      } else if (p === "cliff-42-lvc") {
+        ch4State = { vehicleClass: "lightTruck", rvcPct: 75, steelPct: 70, aluminumPct: 70, lvcPct: 42, avgHourlyWageCents: 1600 };
+      } else if (p === "cliff-wage") {
+        ch4State = { vehicleClass: "lightTruck", rvcPct: 75, steelPct: 70, aluminumPct: 70, lvcPct: 45, avgHourlyWageCents: 1599 };
+      } else if (p === "cliff-rvc") {
+        ch4State = { vehicleClass: "lightTruck", rvcPct: 74, steelPct: 70, aluminumPct: 70, lvcPct: 45, avgHourlyWageCents: 1600 };
+      } else if (p === "cliff-steel") {
+        ch4State = { vehicleClass: "passengerVehicle", rvcPct: 75, steelPct: 69, aluminumPct: 70, lvcPct: 40, avgHourlyWageCents: 1600 };
+      }
+      updateCh4();
+    });
+  });
+
+  // ==================== TAB 2: CHAPTER 19 ====================
+  var ch19State = {
+    enactingParty: "US",
+    electronicTransmissionDutyBps: 0,
+    restrictsCrossBorderData: false,
+    legitimatePublicPolicyException: false,
+    requiresLocalComputingFacilities: false,
+    mandatesSourceCodeDisclosure: false,
+    regulatoryOrJudicialRemediation: false
+  };
+
+  function detectViolations(m) {
+    var out = [];
+    if (m.electronicTransmissionDutyBps > 0) {
+      out.push("customsDutyOnElectronicTransmission");
+    }
+    if (m.restrictsCrossBorderData && !m.legitimatePublicPolicyException) {
+      out.push("crossBorderDataRestriction");
+    }
+    if (m.requiresLocalComputingFacilities) {
+      out.push("forcedServerLocalization");
+    }
+    if (m.mandatesSourceCodeDisclosure && !m.regulatoryOrJudicialRemediation) {
+      out.push("forcedSourceCodeDisclosure");
+    }
+    return out;
+  }
+
+  function updateCh19() {
+    var m = ch19State;
+    var violations = detectViolations(m);
+    var compliant = violations.length === 0;
+
+    var hero = document.getElementById("ch19-hero");
+    var statusEl = document.getElementById("ch19-status");
+    var metaEl = document.getElementById("ch19-meta");
+
+    if (compliant) {
+      hero.className = "tariff-hero ok";
+      statusEl.textContent = "COMPLIANT";
+      metaEl.textContent = "0 / 4 violations — detectViolations m = [] (Art. 19.3, 19.11, 19.12, 19.16 satisfied)";
+    } else {
+      hero.className = "tariff-hero danger";
+      statusEl.textContent = violations.length + " VIOLATION" + (violations.length === 1 ? "" : "S");
+      metaEl.textContent = violations.length + " / 4 violations detected — breaches USMCA Chapter 19";
+    }
+
+    var listEl = document.getElementById("ch19-violations");
+    listEl.innerHTML = "";
+    var checks = [
+      {
+        art: "Art. 19.3 (Electronic Transmissions)",
+        violated: m.electronicTransmissionDutyBps > 0,
+        tag: m.electronicTransmissionDutyBps > 0 ? ".customsDutyOnElectronicTransmission" : "0 bps duty"
+      },
+      {
+        art: "Art. 19.11 (Cross-Border Data)",
+        violated: m.restrictsCrossBorderData && !m.legitimatePublicPolicyException,
+        tag: (m.restrictsCrossBorderData && !m.legitimatePublicPolicyException)
+          ? ".crossBorderDataRestriction"
+          : (m.restrictsCrossBorderData ? "Saved by Art. 19.11.2" : "Unrestricted")
+      },
+      {
+        art: "Art. 19.12 (Computing Facilities)",
+        violated: m.requiresLocalComputingFacilities,
+        tag: m.requiresLocalComputingFacilities ? ".forcedServerLocalization (STRICT BAN)" : "No localization"
+      },
+      {
+        art: "Art. 19.16 (Source Code / Algorithms)",
+        violated: m.mandatesSourceCodeDisclosure && !m.regulatoryOrJudicialRemediation,
+        tag: (m.mandatesSourceCodeDisclosure && !m.regulatoryOrJudicialRemediation)
+          ? ".forcedSourceCodeDisclosure"
+          : (m.mandatesSourceCodeDisclosure ? "Saved by Art. 19.16.2" : "No mandate")
+      }
+    ];
+
+    checks.forEach(function (c) {
+      var row = document.createElement("div");
+      row.className = "pillar-row";
+      var left = document.createElement("span");
+      left.textContent = c.art;
+      var pill = document.createElement("span");
+      pill.className = "pill " + (c.violated ? "fail" : "pass");
+      pill.textContent = c.tag;
+      row.appendChild(left);
+      row.appendChild(pill);
+      listEl.appendChild(row);
+    });
+
+    var thms = [
+      {
+        name: "Usmca.Chapter19.compliant_iff_no_violations",
+        desc: "chapter19Compliant m <-> detectViolations m = [] (soundness & completeness).",
+        kind: compliant ? "safe" : "cliff"
+      },
+      {
+        name: "Usmca.Chapter19.violation_count_upper_bound",
+        desc: "(detectViolations m).length <= 4 (currently " + violations.length + " <= 4).",
+        kind: ""
+      }
+    ];
+
+    if (m.electronicTransmissionDutyBps > 0) {
+      thms.push({
+        name: "Usmca.Chapter19.nonzero_duty_violates_art19_3",
+        desc: "Any positive customs duty on electronic transmissions violates Art. 19.3.",
+        kind: "cliff"
+      });
+    }
+    if (m.restrictsCrossBorderData && !m.legitimatePublicPolicyException) {
+      thms.push({
+        name: "Usmca.Chapter19.unjustified_data_block_violates_art19_11",
+        desc: "Cross-border data restriction without Art. 19.11.2 public policy exception breaches Chapter 19.",
+        kind: "cliff"
+      });
+    } else if (m.restrictsCrossBorderData && m.legitimatePublicPolicyException) {
+      thms.push({
+        name: "Usmca.Chapter19.public_policy_exception_saves_art19_11",
+        desc: "Art. 19.11.2 Safe Harbor: legitimate public policy exception satisfies art19_11_compliant.",
+        kind: "safe"
+      });
+    }
+    if (m.requiresLocalComputingFacilities) {
+      thms.push({
+        name: "Usmca.Chapter19.forced_localization_strict_violation",
+        desc: "Art. 19.12 Strict Ban: forced server localization violates Chapter 19 even if a public policy exception is invoked.",
+        kind: "cliff"
+      });
+    }
+    if (m.mandatesSourceCodeDisclosure && !m.regulatoryOrJudicialRemediation) {
+      thms.push({
+        name: "Usmca.Chapter19.unjustified_source_code_mandate_violates_art19_16",
+        desc: "Source code / algorithm disclosure mandate outside regulatory or judicial proceedings breaches Art. 19.16.",
+        kind: "cliff"
+      });
+    } else if (m.mandatesSourceCodeDisclosure && m.regulatoryOrJudicialRemediation) {
+      thms.push({
+        name: "Usmca.Chapter19.judicial_remediation_saves_art19_16",
+        desc: "Art. 19.16.2 Safe Harbor: specific regulatory or judicial proceeding satisfies art19_16_compliant.",
+        kind: "safe"
+      });
+    }
+
+    renderTheorems(document.getElementById("ch19-theorems"), thms);
+
+    var vListStr = violations.length === 0
+      ? "[]"
+      : "[" + violations.map(function (v) { return "." + v; }).join(", ") + "]";
+
+    document.getElementById("ch19-struct").textContent =
+      "def measure : DigitalMeasure :=\n" +
+      "  { enactingParty := ." + m.enactingParty + "\n" +
+      "    electronicTransmissionDutyBps := " + m.electronicTransmissionDutyBps + "\n" +
+      "    restrictsCrossBorderData := " + m.restrictsCrossBorderData + "\n" +
+      "    legitimatePublicPolicyException := " + m.legitimatePublicPolicyException + "\n" +
+      "    requiresLocalComputingFacilities := " + m.requiresLocalComputingFacilities + "\n" +
+      "    mandatesSourceCodeDisclosure := " + m.mandatesSourceCodeDisclosure + "\n" +
+      "    regulatoryOrJudicialRemediation := " + m.regulatoryOrJudicialRemediation + " }\n" +
+      "-- detectViolations measure = " + vListStr;
+  }
+
+  document.querySelectorAll("[data-party]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      ch19State.enactingParty = btn.getAttribute("data-party");
+      document.querySelectorAll("[data-party]").forEach(function (b) {
+        b.classList.toggle("active", b === btn);
+      });
+      updateCh19();
+    });
+  });
+
+  document.getElementById("ch19-duty").addEventListener("change", function (e) {
+    ch19State.electronicTransmissionDutyBps = e.target.checked ? 500 : 0;
+    updateCh19();
+  });
+  document.getElementById("ch19-data").addEventListener("change", function (e) {
+    ch19State.restrictsCrossBorderData = e.target.checked;
+    updateCh19();
+  });
+  document.getElementById("ch19-policy").addEventListener("change", function (e) {
+    ch19State.legitimatePublicPolicyException = e.target.checked;
+    updateCh19();
+  });
+  document.getElementById("ch19-local").addEventListener("change", function (e) {
+    ch19State.requiresLocalComputingFacilities = e.target.checked;
+    updateCh19();
+  });
+  document.getElementById("ch19-source").addEventListener("change", function (e) {
+    ch19State.mandatesSourceCodeDisclosure = e.target.checked;
+    updateCh19();
+  });
+  document.getElementById("ch19-judicial").addEventListener("change", function (e) {
+    ch19State.regulatoryOrJudicialRemediation = e.target.checked;
+    updateCh19();
+  });
+
+  // ==================== TAB 3: CHAPTER 34 ====================
+  var reviewYears = [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035];
+  var ch34Votes = reviewYears.map(function () {
+    return { us: true, mx: true, ca: true };
+  });
+
+  function isUnanimous(v) {
+    return v.us && v.mx && v.ca;
+  }
+
+  function stepReview(st, v) {
+    if (st.phase.tag === "terminated") {
+      return { currentYear: st.phase.year, phase: { tag: "terminated", year: st.phase.year } };
+    }
+    if (st.phase.tag === "extended") {
+      return { currentYear: st.currentYear + 1, phase: { tag: "extended", year: st.phase.year } };
+    }
+    if (st.phase.tag === "initialPeriod") {
+      if (isUnanimous(v)) {
+        return { currentYear: st.currentYear + 1, phase: { tag: "extended", year: st.currentYear + 16 } };
+      }
+      return { currentYear: st.currentYear + 1, phase: { tag: "annualReview", year: 2036 } };
+    }
+    // annualReview
+    if (isUnanimous(v)) {
+      return { currentYear: st.currentYear + 1, phase: { tag: "extended", year: st.currentYear + 16 } };
+    }
+    if (st.currentYear + 1 >= st.phase.year) {
+      return { currentYear: st.phase.year, phase: { tag: "terminated", year: st.phase.year } };
+    }
+    return { currentYear: st.currentYear + 1, phase: { tag: "annualReview", year: st.phase.year } };
+  }
+
+  function formatPhase(p) {
+    if (p.tag === "initialPeriod") return ".initialPeriod";
+    if (p.tag === "extended") return ".extended " + p.year;
+    if (p.tag === "annualReview") return ".annualReview " + p.year;
+    return ".terminated " + p.year;
+  }
+
+  function updateCh34() {
+    var st = { currentYear: 2026, phase: { tag: "initialPeriod" } };
+    var tbody = document.getElementById("ch34-tbody");
+    tbody.innerHTML = "";
+
+    var traceLines = ["initialState2026 = { currentYear := 2026, phase := .initialPeriod }"];
+    var rescueYear = null;
+    var renewedIn2026 = false;
+    var enteredAnnualReview2026 = false;
+
+    reviewYears.forEach(function (yr, idx) {
+      var prevPhase = st.phase;
+      var v = ch34Votes[idx];
+      var nextSt = stepReview(st, v);
+
+      if (yr === 2026) {
+        if (nextSt.phase.tag === "extended") renewedIn2026 = true;
+        if (nextSt.phase.tag === "annualReview") enteredAnnualReview2026 = true;
+      } else if (prevPhase.tag === "annualReview" && nextSt.phase.tag === "extended" && rescueYear === null) {
+        rescueYear = yr;
+      }
+
+      var locked = prevPhase.tag === "extended" || prevPhase.tag === "terminated";
+      var tr = document.createElement("tr");
+      if (locked) tr.className = "row-dim";
+
+      var tdYr = document.createElement("td");
+      tdYr.style.fontFamily = "var(--mono)";
+      tdYr.style.fontWeight = "700";
+      tdYr.textContent = String(yr);
+      tr.appendChild(tdYr);
+
+      ["us", "mx", "ca"].forEach(function (party) {
+        var td = document.createElement("td");
+        var btn = document.createElement("button");
+        btn.className = "vote-btn " + (v[party] ? "yes" : "no");
+        btn.textContent = v[party] ? "YES" : "NO";
+        btn.disabled = locked;
+        btn.addEventListener("click", function () {
+          ch34Votes[idx][party] = !ch34Votes[idx][party];
+          updateCh34();
+        });
+        td.appendChild(btn);
+        tr.appendChild(td);
+      });
+
+      var tdPhase = document.createElement("td");
+      var pill = document.createElement("span");
+      var pTag = nextSt.phase.tag;
+      pill.className = "pill " + (pTag === "extended" ? "pass" : (pTag === "terminated" ? "fail" : "warn"));
+      pill.textContent = formatPhase(nextSt.phase);
+      tdPhase.appendChild(pill);
+      tr.appendChild(tdPhase);
+
+      tbody.appendChild(tr);
+
+      traceLines.push(
+        yr + ": { us := " + v.us + ", mx := " + v.mx + ", ca := " + v.ca + " } -> " + formatPhase(nextSt.phase)
+      );
+      st = nextSt;
+    });
+
+    var hero = document.getElementById("ch34-hero");
+    var phaseEl = document.getElementById("ch34-phase");
+    var metaEl = document.getElementById("ch34-meta");
+
+    phaseEl.textContent = formatPhase(st.phase);
+    if (st.phase.tag === "extended") {
+      hero.className = "tariff-hero ok";
+      metaEl.textContent = renewedIn2026
+        ? "Unanimous 2026 Joint Review extends USMCA by 16 years to July 1, 2042."
+        : "Late unanimous confirmation in " + rescueYear + " rescues USMCA and extends it 16 years to " + st.phase.year + ".";
+    } else if (st.phase.tag === "terminated") {
+      hero.className = "tariff-hero danger";
+      metaEl.textContent = "10 consecutive non-unanimous reviews (2026-2035) trigger irreversible sunset on July 1, 2036.";
+    } else {
+      hero.className = "tariff-hero warn";
+      metaEl.textContent = "Treaty remains in mandatory annual review mode with 2036 sunset clock running.";
+    }
+
+    var thms = [];
+    if (renewedIn2026) {
+      thms.push({
+        name: "Usmca.Chapter34.unanimous_2026_extends_to_2042",
+        desc: "Unanimous 3-party confirmation at the 2026 Joint Review extends USMCA to .extended 2042.",
+        kind: "safe"
+      });
+      thms.push({
+        name: "Usmca.Chapter34.extended_persists",
+        desc: "Once .extended 2042 is reached, the extended phase persists across all remaining steps in the window.",
+        kind: "safe"
+      });
+    }
+    if (enteredAnnualReview2026) {
+      thms.push({
+        name: "Usmca.Chapter34.single_dissent_2026_locks_annual_review",
+        desc: "Any single Party withholding confirmation in 2026 locks USMCA into .annualReview 2036.",
+        kind: "cliff"
+      });
+    }
+    if (rescueYear !== null) {
+      thms.push({
+        name: "Usmca.Chapter34.late_unanimity_rescues_before_sunset",
+        desc: "Unanimous confirmation in " + rescueYear + " rescues USMCA from annual review and extends it to .extended " + (rescueYear + 16) + ".",
+        kind: "safe"
+      });
+    }
+    if (st.phase.tag === "terminated") {
+      thms.push({
+        name: "Usmca.Chapter34.no_unanimity_2026_to_2035_guarantees_2036_termination",
+        desc: "All 10 reviews (2026-2035) without unanimity guarantee .terminated 2036.",
+        kind: "cliff"
+      });
+      thms.push({
+        name: "Usmca.Chapter34.annual_review_without_unanimity_reaches_sunset",
+        desc: "From .annualReview 2036 at 2027, 9 consecutive non-unanimous reviews reach .terminated 2036.",
+        kind: "cliff"
+      });
+      thms.push({
+        name: "Usmca.Chapter34.terminated_is_absorbing",
+        desc: "Once .terminated 2036 is reached, no subsequent Art. 34.7 votes can revive the treaty.",
+        kind: "cliff"
+      });
+    }
+
+    renderTheorems(document.getElementById("ch34-theorems"), thms);
+    document.getElementById("ch34-trace").textContent = traceLines.join("\n");
+  }
+
+  document.querySelectorAll("[data-ch34]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var mode = btn.getAttribute("data-ch34");
+      if (mode === "renew2026") {
+        ch34Votes = reviewYears.map(function () { return { us: true, mx: true, ca: true }; });
+      } else if (mode === "sunset2036") {
+        ch34Votes = reviewYears.map(function () { return { us: false, mx: true, ca: true }; });
+      } else if (mode === "rescue2031") {
+        ch34Votes = reviewYears.map(function (yr) {
+          return yr < 2031 ? { us: false, mx: true, ca: true } : { us: true, mx: true, ca: true };
+        });
+      } else if (mode === "rescue2035") {
+        ch34Votes = reviewYears.map(function (yr) {
+          return yr < 2035 ? { us: false, mx: true, ca: true } : { us: true, mx: true, ca: true };
+        });
+      }
+      updateCh34();
+    });
+  });
+
+  // Initial render
+  updateCh4();
+  updateCh19();
+  updateCh34();
+})();
+</script>
+</body>
+</html>
