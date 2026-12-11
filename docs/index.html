@@ -1411,11 +1411,11 @@
 
           <div class="field-row">
             <div class="field-group">
-              <label for="ch31-consult">Consultation Days (30&ndash;75)</label>
+              <label for="ch31-consult">Consultation Days (Art. 31.6.1 Floor: &ge;30d / &ge;75d)</label>
               <input type="number" id="ch31-consult" min="1" max="120" value="75">
             </div>
             <div class="field-group">
-              <label for="ch31-panel">Panel Members (Art. 31.9 = 5)</label>
+              <label for="ch31-panel">Panel Members (Art. 31.9.1(a): 3 or 5)</label>
               <input type="number" id="ch31-panel" min="1" max="9" value="5">
             </div>
           </div>
@@ -1435,6 +1435,13 @@
               <span>Responding Party Complied Within 45-Day Window (<code>compliedWithin45Days</code>)</span>
               <label class="switch">
                 <input type="checkbox" id="ch31-complied">
+                <span class="slider-switch safe-on"></span>
+              </label>
+            </div>
+            <div class="sub-toggle">
+              <span>Art. 31.19.3 Panel Review of Retaliation Requested (<code>panelReviewRequested</code>)</span>
+              <label class="switch">
+                <input type="checkbox" id="ch31-panel-review" checked>
                 <span class="slider-switch safe-on"></span>
               </label>
             </div>
@@ -2061,6 +2068,7 @@
     complianceWindowDays: 45,
     panelFoundBreach: true,
     compliedWithin45Days: false,
+    panelReviewRequested: true,
     nullificationImpairmentUSD: 250,
     proposedRetaliationUSD: 400
   };
@@ -2075,6 +2083,7 @@
     document.getElementById("ch31-panel").value = String(d.panelMembers);
     document.getElementById("ch31-breach").checked = d.panelFoundBreach;
     document.getElementById("ch31-complied").checked = d.compliedWithin45Days;
+    document.getElementById("ch31-panel-review").checked = d.panelReviewRequested;
 
     var minConsult = d.goodsCategory === "perishable" ? 30 : 75;
     var panelPhase = d.initialReportDays + d.finalReportDays + d.complianceWindowDays;
@@ -2082,8 +2091,11 @@
     var validTimeline = d.consultationDays >= minConsult && d.initialReportDays <= 150 && d.finalReportDays <= 30 && d.complianceWindowDays <= 45;
     var validPanel = d.panelMembers === 3 || d.panelMembers === 5;
     var unlocked = validPanel && d.panelFoundBreach && !d.compliedWithin45Days;
-    var authorized = unlocked ? Math.min(d.proposedRetaliationUSD, d.nullificationImpairmentUSD) : 0;
-    var capped = unlocked && d.proposedRetaliationUSD > d.nullificationImpairmentUSD;
+    var authorized = unlocked
+      ? (d.panelReviewRequested ? Math.min(d.proposedRetaliationUSD, d.nullificationImpairmentUSD) : d.proposedRetaliationUSD)
+      : 0;
+    var capped = unlocked && d.panelReviewRequested && d.proposedRetaliationUSD > d.nullificationImpairmentUSD;
+    var unilateralUncapped = unlocked && !d.panelReviewRequested && d.proposedRetaliationUSD > d.nullificationImpairmentUSD;
 
     var hero = document.getElementById("ch31-hero");
     var rateEl = document.getElementById("ch31-rate");
@@ -2098,6 +2110,9 @@
     } else if (capped) {
       hero.className = "tariff-hero warn";
       metaEl.textContent = "ART. 31.19.3 PANEL REVIEW CAP — Proposed $" + d.proposedRetaliationUSD + "M capped strictly at $" + d.nullificationImpairmentUSD + "M harm.";
+    } else if (unilateralUncapped) {
+      hero.className = "tariff-hero danger";
+      metaEl.textContent = "ART. 31.19.1 UNILATERAL SUSPENSION — No panel review requested; full $" + d.proposedRetaliationUSD + "M proposed exceeds $" + d.nullificationImpairmentUSD + "M harm.";
     } else {
       hero.className = "tariff-hero danger";
       metaEl.textContent = "PROPORTIONAL RETALIATION AUTHORIZED — $" + authorized + "M <= $" + d.nullificationImpairmentUSD + "M nullification/impairment.";
@@ -2106,12 +2121,19 @@
     renderPillRows(document.getElementById("ch31-checks"), [
       { label: "Art. 31.9.1(a) Panel Size (" + d.panelMembers + " — 3 or 5 valid)", cls: validPanel ? "pass" : "fail", tag: validPanel ? "VALID (" + d.panelMembers + ")" : "INVALID" },
       { label: "Art. 31.6.1 Consult Floor & Panel Phase (" + d.consultationDays + "d + " + panelPhase + "d)", cls: validTimeline ? "pass" : "warn", tag: validTimeline ? ">=" + minConsult + "d FLOOR · <=225d PANEL" : "OUT OF BOUNDS" },
-      { label: "Art. 31.19.3 Proportionality Cap (Auth <= Harm)", cls: "pass", tag: "$" + authorized + "M <= $" + d.nullificationImpairmentUSD + "M" }
+      {
+        label: "Art. 31.19.3 Panel Review (" + (d.panelReviewRequested ? "Requested · Cap <= Harm" : "Not Requested · Unilateral") + ")",
+        cls: d.panelReviewRequested ? "pass" : (unilateralUncapped ? "fail" : "warn"),
+        tag: d.panelReviewRequested ? ("$" + authorized + "M <= $" + d.nullificationImpairmentUSD + "M") : ("UNILATERAL ($" + authorized + "M)")
+      }
     ]);
 
-    var thms = [
-      { name: "Usmca.Chapter31.retaliation_bounded_by_harm", desc: "Under Art. 31.19.3 panel review, authorizedRetaliationUSD d <= nullificationImpairmentUSD.", kind: "safe" }
-    ];
+    var thms = [];
+    if (d.panelReviewRequested) {
+      thms.push({ name: "Usmca.Chapter31.retaliation_bounded_by_harm", desc: "Under Art. 31.19.3 panel review (panelReviewRequested = true), authorizedRetaliationUSD d <= nullificationImpairmentUSD.", kind: "safe" });
+    } else {
+      thms.push({ name: "Usmca.Chapter31.retaliation_bounded_by_proposal", desc: "Authorized retaliation never exceeds proposedRetaliationUSD.", kind: "safe" });
+    }
     if (validTimeline) {
       thms.push({ name: "Usmca.Chapter31.statutory_consultation_floor_and_panel_cap", desc: "Consultation meets Art. 31.6.1 floor (>=" + minConsult + "d) and panel+compliance phase <= 225d (currently " + panelPhase + "d).", kind: "safe" });
       if (d.goodsCategory === "perishable") {
@@ -2121,7 +2143,8 @@
     if (d.compliedWithin45Days) thms.push({ name: "Usmca.Chapter31.retaliation_zero_if_compliant", desc: "Timely compliance within 45 days forces authorizedRetaliationUSD d = 0.", kind: "safe" });
     if (!d.panelFoundBreach) thms.push({ name: "Usmca.Chapter31.retaliation_zero_if_no_breach", desc: "No panel breach finding forces authorizedRetaliationUSD d = 0.", kind: "safe" });
     if (!validPanel) thms.push({ name: "Usmca.Chapter31.retaliation_zero_if_invalid_panel", desc: "Panel size other than 3 or 5 (Art. 31.9.1(a)) cannot authorize suspension of benefits.", kind: "cliff" });
-    if (capped) thms.push({ name: "Usmca.Chapter31.excessive_retaliation_capped_at_harm", desc: "Proposed retaliation exceeding harm is capped strictly at nullificationImpairmentUSD.", kind: "cliff" });
+    if (capped) thms.push({ name: "Usmca.Chapter31.excessive_retaliation_capped_at_harm", desc: "Proposed retaliation exceeding harm is capped strictly at nullificationImpairmentUSD under Art. 31.19.3.", kind: "cliff" });
+    else if (unlocked && !d.panelReviewRequested) thms.push({ name: "Usmca.Chapter31.unilateral_suspension_without_panel_review", desc: "Without Art. 31.19.3 panel review (panelReviewRequested = false), complaining Party unilaterally suspends proposedRetaliationUSD.", kind: "cliff" });
     else if (unlocked && authorized > 0) thms.push({ name: "Usmca.Chapter31.proposed_within_harm_fully_authorized", desc: "Proposed retaliation <= harm is authorized in full.", kind: "cliff" });
     renderTheorems(document.getElementById("ch31-theorems"), thms);
 
@@ -2129,7 +2152,7 @@
       "def dispute : StateDispute :=\n" +
       "  { goodsCategory := ." + d.goodsCategory + ", consultationDays := " + d.consultationDays + ", panelMembers := " + d.panelMembers + "\n" +
       "    initialReportDays := 150, finalReportDays := 30, complianceWindowDays := 45\n" +
-      "    panelFoundBreach := " + d.panelFoundBreach + ", compliedWithin45Days := " + d.compliedWithin45Days + "\n" +
+      "    panelFoundBreach := " + d.panelFoundBreach + ", compliedWithin45Days := " + d.compliedWithin45Days + ", panelReviewRequested := " + d.panelReviewRequested + "\n" +
       "    nullificationImpairmentUSD := " + d.nullificationImpairmentUSD + ", proposedRetaliationUSD := " + d.proposedRetaliationUSD + " }\n" +
       "-- authorizedRetaliationUSD dispute = " + authorized + "  (totalDisputeDays = " + totalDays + ")";
   }
@@ -2142,14 +2165,15 @@
   document.getElementById("ch31-panel").addEventListener("input", function (e) { ch31State.panelMembers = Math.max(0, Number(e.target.value) || 0); updateCh31(); });
   document.getElementById("ch31-breach").addEventListener("change", function (e) { ch31State.panelFoundBreach = e.target.checked; updateCh31(); });
   document.getElementById("ch31-complied").addEventListener("change", function (e) { ch31State.compliedWithin45Days = e.target.checked; updateCh31(); });
+  document.getElementById("ch31-panel-review").addEventListener("change", function (e) { ch31State.panelReviewRequested = e.target.checked; updateCh31(); });
 
   document.querySelectorAll("[data-ch31]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var p = btn.getAttribute("data-ch31");
-      if (p === "capped") ch31State = { goodsCategory: "general", consultationDays: 75, panelMembers: 5, initialReportDays: 150, finalReportDays: 30, complianceWindowDays: 45, panelFoundBreach: true, compliedWithin45Days: false, nullificationImpairmentUSD: 250, proposedRetaliationUSD: 400 };
-      else if (p === "proportional") ch31State = { goodsCategory: "general", consultationDays: 60, panelMembers: 5, initialReportDays: 150, finalReportDays: 30, complianceWindowDays: 45, panelFoundBreach: true, compliedWithin45Days: false, nullificationImpairmentUSD: 300, proposedRetaliationUSD: 180 };
-      else if (p === "complied") ch31State = { goodsCategory: "general", consultationDays: 75, panelMembers: 5, initialReportDays: 150, finalReportDays: 30, complianceWindowDays: 45, panelFoundBreach: true, compliedWithin45Days: true, nullificationImpairmentUSD: 500, proposedRetaliationUSD: 500 };
-      else if (p === "perishable") ch31State = { goodsCategory: "perishable", consultationDays: 30, panelMembers: 5, initialReportDays: 150, finalReportDays: 30, complianceWindowDays: 45, panelFoundBreach: true, compliedWithin45Days: false, nullificationImpairmentUSD: 120, proposedRetaliationUSD: 120 };
+      if (p === "capped") ch31State = { goodsCategory: "general", consultationDays: 75, panelMembers: 5, initialReportDays: 150, finalReportDays: 30, complianceWindowDays: 45, panelFoundBreach: true, compliedWithin45Days: false, panelReviewRequested: true, nullificationImpairmentUSD: 250, proposedRetaliationUSD: 400 };
+      else if (p === "proportional") ch31State = { goodsCategory: "general", consultationDays: 75, panelMembers: 5, initialReportDays: 150, finalReportDays: 30, complianceWindowDays: 45, panelFoundBreach: true, compliedWithin45Days: false, panelReviewRequested: true, nullificationImpairmentUSD: 300, proposedRetaliationUSD: 180 };
+      else if (p === "complied") ch31State = { goodsCategory: "general", consultationDays: 75, panelMembers: 5, initialReportDays: 150, finalReportDays: 30, complianceWindowDays: 45, panelFoundBreach: true, compliedWithin45Days: true, panelReviewRequested: true, nullificationImpairmentUSD: 500, proposedRetaliationUSD: 500 };
+      else if (p === "perishable") ch31State = { goodsCategory: "perishable", consultationDays: 30, panelMembers: 5, initialReportDays: 150, finalReportDays: 30, complianceWindowDays: 45, panelFoundBreach: true, compliedWithin45Days: false, panelReviewRequested: true, nullificationImpairmentUSD: 120, proposedRetaliationUSD: 120 };
       updateCh31();
     });
   });
