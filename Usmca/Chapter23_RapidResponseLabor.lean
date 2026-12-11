@@ -1,8 +1,10 @@
 /-!
-# USMCA Chapter 23 & Annex 31-A: Facility-Specific Rapid Response Labor Mechanism (RRM)
+# USMCA Annexes 31-A & 31-B: Facility-Specific Rapid Response Labor Mechanism (RRM)
 
-Formalizes the United States–Mexico Facility-Specific Rapid Response Labor
-Mechanism under USMCA / T-MEC Chapter 23 (Labor) and Annex 31-A:
+Formalizes the Facility-Specific Rapid Response Labor Mechanism under
+USMCA / T-MEC **Annex 31-A** (United States–Mexico, with parallel **Annex 31-B**
+for Canada–Mexico), enforcing freedom of association and collective bargaining
+rights linked to Mexico's Annex 23-A labor legislation:
   - Covered Facilities: Mexican facilities in a Priority Sector (manufactured goods,
     services, or mining) that produce goods or supply services traded between the
     Parties or competing in the other Party's territory (Art. 31-A.15).
@@ -13,20 +15,22 @@ Mechanism under USMCA / T-MEC Chapter 23 (Labor) and Annex 31-A:
   - Timely Remediation Plan: an agreed remediation plan completed within the
     statutory window strictly blocks tariff suspension and all RRM remedies
     (Art. 31-A.4.5, Art. 31-A.8).
-  - 85-Day Independent Panel Determination: if unresolved, an independent RRM
-    panel verifies and determines whether a Denial of Rights exists within 85 days
-    (30 days verification + 30 days determination + 25 days procedural buffer).
-  - Tiered Remedies (Art. 31-A.10):
-      * 1st offense (`priorDenials = 0`): suspension of preferential tariff treatment
-      * 2nd offense (`priorDenials = 1`): suspension of tariff preference + monetary penalties
-      * 3rd / repeat offense (`priorDenials ≥ 2`): block entry of goods at the border!
+  - 30-Day Post-Verification Panel Determination Window (Art. 31-A.8): after
+    conducting its verification, the independent RRM panel has 30 days to make
+    its determination of whether a Denial of Rights exists.
+  - Remedies (Art. 31-A.10.2):
+      * 1st & 2nd determinations (`priorDenials < 2`): suspension of preferential
+        tariff treatment OR imposition of monetary penalties (both available from
+        the first determination under Art. 31-A.10.2)
+      * Repeat offense (`priorDenials ≥ 2`, i.e., after 2 prior determinations):
+        denial of entry of goods at the border!
 
 Zero Mathlib, zero `sorry`, zero `native_decide`.
 -/
 
 namespace Usmca.Chapter23
 
-/-- Priority sector classification under Annex 31-A, Article 31-A.15. -/
+/-- Priority sector classification under Annex 31-A, Article 31-A.15 (parallel Annex 31-B). -/
 inductive PrioritySector where
   | manufacturedGoods
   | services
@@ -34,26 +38,27 @@ inductive PrioritySector where
   | nonPriority
   deriving DecidableEq, Repr
 
-/-- Tiered enforcement remedies under Annex 31-A, Article 31-A.10. -/
+/-- Tiered enforcement remedies under Annex 31-A, Article 31-A.10.2:
+    - `tariffSuspensionOrMonetaryPenalty`: available from the 1st determination
+    - `blockEntryOfGoods`: denial of entry requires at least 2 prior determinations. -/
 inductive RrmRemedy where
   | none
-  | suspendPreferentialTariff
-  | suspendTariffAndPenalties
+  | tariffSuspensionOrMonetaryPenalty
   | blockEntryOfGoods
   deriving DecidableEq, Repr
 
 /-- Statutory 45-day window for Mexico's domestic review (Art. 31-A.4.2). -/
 def mexicoReviewWindowDays : Nat := 45
 
-/-- Statutory 85-day window for independent RRM panel verification & determination. -/
-def panelDeterminationWindowDays : Nat := 85
+/-- Statutory 30-day post-verification panel determination window (Art. 31-A.8). -/
+def panelPostVerificationWindowDays : Nat := 30
 
-/-- Maximum combined review + panel determination timeline (45 + 85 = 130 days). -/
-def maxTotalRrmTimelineDays : Nat := mexicoReviewWindowDays + panelDeterminationWindowDays
+/-- Combined statutory domestic review + post-verification panel determination windows (45 + 30 = 75 days). -/
+def coreReviewAndDeterminationDays : Nat := mexicoReviewWindowDays + panelPostVerificationWindowDays
 
-/-- An Annex 31-A Rapid Response Labor Mechanism enforcement case. -/
+/-- An Annex 31-A / 31-B Rapid Response Labor Mechanism enforcement case. -/
 structure RrmCase where
-  /-- Whether the facility is located in Mexico (Annex 31-A territorial scope). -/
+  /-- Whether the facility is located in Mexico (Annex 31-A / 31-B territorial scope). -/
   locatedInMexico              : Bool
   /-- Economic sector of the facility (Art. 31-A.15 Priority Sector). -/
   sector                       : PrioritySector
@@ -63,7 +68,7 @@ structure RrmCase where
   violatesCollectiveBargaining : Bool
   /-- Elapsed days for Mexico's domestic review (statutory ceiling: 45 days). -/
   mexicoReviewDays             : Nat
-  /-- Whether Mexico and the U.S. agreed on a course of remediation. -/
+  /-- Whether the Parties agreed on a course of remediation. -/
   remediationAgreed            : Bool
   /-- Whether the agreed remediation plan was completed on time. -/
   remediationCompletedTimely   : Bool
@@ -116,22 +121,21 @@ instance (c : RrmCase) : Decidable (remedyAuthorized c) := by
   unfold remedyAuthorized
   infer_instance
 
-/-- Computable tiered RRM remedy selector (Art. 31-A.10.2). -/
+/-- Computable RRM remedy selector per Art. 31-A.10.2:
+    - First or second determination (`priorDenials < 2`): tariff suspension or monetary penalties.
+    - Third or subsequent determination (`priorDenials ≥ 2`): denial of entry of goods. -/
 def rrmRemedy (c : RrmCase) : RrmRemedy :=
   if remedyAuthorized c then
-    match c.priorDenials with
-    | 0 => .suspendPreferentialTariff
-    | 1 => .suspendTariffAndPenalties
-    | _ => .blockEntryOfGoods
+    if c.priorDenials ≥ 2 then .blockEntryOfGoods
+    else .tariffSuspensionOrMonetaryPenalty
   else
     .none
 
-/-- Ordinal severity rank of an RRM remedy (0 = none, 3 = full border block). -/
+/-- Ordinal severity rank of an RRM remedy (0 = none, 1 = tariff/penalty, 2 = border block). -/
 def remedySeverity : RrmRemedy → Nat
-  | .none                      => 0
-  | .suspendPreferentialTariff => 1
-  | .suspendTariffAndPenalties => 2
-  | .blockEntryOfGoods         => 3
+  | .none                              => 0
+  | .tariffSuspensionOrMonetaryPenalty => 1
+  | .blockEntryOfGoods                 => 2
 
 /-- Theorem 1: Timely completed remediation within the 45-day review window
     strictly blocks tariff suspension and every other RRM remedy, regardless of
@@ -146,7 +150,7 @@ theorem timely_remediation_blocks_suspension (c : RrmCase)
   simp [hNotAuth]
 
 /-- Theorem 2: Non-covered facilities (outside Mexico or non-priority sector)
-    cannot be sanctioned under Annex 31-A. -/
+    cannot be sanctioned under Annex 31-A / 31-B. -/
 theorem non_covered_facility_immune (c : RrmCase)
     (hNotCov : ¬ isCoveredFacility c) :
     rrmRemedy c = .none := by
@@ -170,40 +174,34 @@ theorem no_denial_of_rights_no_remedy (c : RrmCase)
     simp [hFoa, hCb] at hDen
   simp [hNotAuth]
 
-/-- Theorem 4: First un-remediated Denial of Rights (`priorDenials = 0`) triggers
-    suspension of preferential tariff treatment only (not border blocking). -/
-theorem first_offense_suspends_tariff_only (c : RrmCase)
+/-- Theorem 4: First un-remediated Denial of Rights (`priorDenials = 0`) authorizes
+    tariff suspension or monetary penalties (Art. 31-A.10.2), NOT denial of entry. -/
+theorem first_offense_tariff_or_penalty_only (c : RrmCase)
     (hAuth : remedyAuthorized c)
     (hFirst : c.priorDenials = 0) :
-    rrmRemedy c = .suspendPreferentialTariff ∧ rrmRemedy c ≠ .blockEntryOfGoods := by
+    rrmRemedy c = .tariffSuspensionOrMonetaryPenalty ∧ rrmRemedy c ≠ .blockEntryOfGoods := by
   unfold rrmRemedy
   simp [hAuth, hFirst]
 
-/-- Theorem 5: Second un-remediated Denial of Rights (`priorDenials = 1`) escalates
-    to suspension of preferential tariffs plus monetary penalties. -/
-theorem second_offense_adds_penalties (c : RrmCase)
+/-- Theorem 5: Second un-remediated Denial of Rights (`priorDenials = 1`) still
+    authorizes tariff suspension or monetary penalties without unlocking border blocking. -/
+theorem second_offense_still_no_border_block (c : RrmCase)
     (hAuth : remedyAuthorized c)
     (hSecond : c.priorDenials = 1) :
-    rrmRemedy c = .suspendTariffAndPenalties := by
+    rrmRemedy c = .tariffSuspensionOrMonetaryPenalty ∧ rrmRemedy c ≠ .blockEntryOfGoods := by
   unfold rrmRemedy
   simp [hAuth, hSecond]
 
-/-- Theorem 6: Repeat offenses (`priorDenials ≥ 2`, i.e., 3rd or subsequent
-    Denial of Rights) unlock full blocking of entry of goods at the border. -/
+/-- Theorem 6: Repeat offenses (`priorDenials ≥ 2`, i.e., 2 prior determinations)
+    unlock denial of entry of goods at the border under Art. 31-A.10.2. -/
 theorem repeat_offense_unlocks_border_block (c : RrmCase)
     (hAuth : remedyAuthorized c)
     (hRepeat : c.priorDenials ≥ 2) :
     rrmRemedy c = .blockEntryOfGoods := by
   unfold rrmRemedy
-  simp only [hAuth, ↓reduceIte]
-  cases hP : c.priorDenials with
-  | zero => omega
-  | succ n =>
-      cases n with
-      | zero => omega
-      | succ m => rfl
+  simp [hAuth, hRepeat]
 
-/-- Theorem 7: Exact iff characterization of border-entry blocking under Annex 31-A. -/
+/-- Theorem 7: Exact iff characterization of border-entry blocking under Annex 31-A / 31-B. -/
 theorem border_block_iff_repeat_unremediated (c : RrmCase) :
     rrmRemedy c = .blockEntryOfGoods ↔
       (remedyAuthorized c ∧ c.priorDenials ≥ 2) := by
@@ -212,12 +210,9 @@ theorem border_block_iff_repeat_unremediated (c : RrmCase) :
     unfold rrmRemedy at hBlock
     by_cases hAuth : remedyAuthorized c
     · simp only [hAuth, ↓reduceIte] at hBlock
-      cases hP : c.priorDenials with
-      | zero => simp [hP] at hBlock
-      | succ n =>
-          cases n with
-          | zero => simp [hP] at hBlock
-          | succ m => exact ⟨hAuth, by omega⟩
+      by_cases hRep : c.priorDenials ≥ 2
+      · exact ⟨hAuth, hRep⟩
+      · simp [hRep] at hBlock
     · simp [hAuth] at hBlock
   · rintro ⟨hAuth, hRep⟩
     exact repeat_offense_unlocks_border_block c hAuth hRep
@@ -234,12 +229,12 @@ theorem remedy_severity_monotone_in_priors (c : RrmCase) :
   by_cases hAuth : remedyAuthorized c
   · have hAuth' : remedyAuthorized { c with priorDenials := c.priorDenials + 1 } := hSameAuth.mpr hAuth
     simp only [hAuth, hAuth', ↓reduceIte]
-    cases c.priorDenials with
-    | zero => decide
-    | succ n =>
-        cases n with
-        | zero => decide
-        | succ m => exact Nat.le_refl 3
+    by_cases h2 : c.priorDenials ≥ 2
+    · have h2' : c.priorDenials + 1 ≥ 2 := by omega
+      simp [h2, h2']
+    · by_cases h2' : c.priorDenials + 1 ≥ 2
+      · simp [h2, h2', remedySeverity]
+      · simp [h2, h2']
   · have hNotAuth' : ¬ remedyAuthorized { c with priorDenials := c.priorDenials + 1 } := by
       intro h
       exact hAuth (hSameAuth.mp h)
@@ -257,12 +252,12 @@ theorem late_review_escalates_to_panel (c : RrmCase)
   have hDays := hRem.2.2
   omega
 
-/-- Theorem 10: Statutory RRM timeline ceiling is exactly 130 days
-    (45-day Mexico review + 85-day independent panel determination). -/
+/-- Theorem 10: Statutory RRM core windows are 45 days (Mexico domestic review, Art. 31-A.4.2)
+    and 30 days (post-verification panel determination, Art. 31-A.8), totaling 75 days. -/
 theorem statutory_rrm_timeline_exact :
     mexicoReviewWindowDays = 45 ∧
-    panelDeterminationWindowDays = 85 ∧
-    maxTotalRrmTimelineDays = 130 := by
+    panelPostVerificationWindowDays = 30 ∧
+    coreReviewAndDeterminationDays = 75 := by
   decide
 
 end Usmca.Chapter23

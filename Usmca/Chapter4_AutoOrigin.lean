@@ -5,9 +5,13 @@ Formalizes the post-2023 full phase-in Automotive Rules of Origin under the
 United States–Mexico–Canada Agreement (USMCA / T-MEC), Chapter 4, Appendix to
 Annex 4-B:
   - 75% Regional Value Content (RVC) for passenger vehicles and light trucks (Art. 3)
-  - 70% North American Steel & 70% North American Aluminum purchase requirements (Art. 6)
-  - 40% Labor Value Content (LVC) for passenger vehicles and 45% for light trucks
-    at an average hourly base wage of at least $16.00 USD/hr (Art. 7)
+  - 70% North American Steel & 70% North American Aluminum **annual corporate/firm
+    purchase** requirements across North America (Art. 6 — measured on annual producer
+    purchases, not per-vehicle content)
+  - 40% Labor Value Content (LVC) for passenger vehicles and 45% for light trucks,
+    where `$16.00 USD/hr` is the **High-Wage LVC component** qualifying threshold
+    (Art. 7 — not a standalone plant-wide tariff cliff; here `avgHourlyWageCents`
+    models the qualifying high-wage LVC component wage rate)
 
 Proves exact tariff eligibility and tariff-cliff theorems:
   - 0% preferential duty iff all pillars are satisfied
@@ -29,13 +33,13 @@ structure AutoShipment where
   vehicleClass       : VehicleClass
   /-- Regional Value Content percentage (0–100). -/
   rvcPct             : Nat
-  /-- North American steel purchase percentage (0–100). -/
+  /-- Annual corporate/firm North American steel purchase percentage (Art. 6, 0–100; not per-vehicle). -/
   steelPct           : Nat
-  /-- North American aluminum purchase percentage (0–100). -/
+  /-- Annual corporate/firm North American aluminum purchase percentage (Art. 6, 0–100; not per-vehicle). -/
   aluminumPct        : Nat
   /-- Labor Value Content percentage (0–100). -/
   lvcPct             : Nat
-  /-- Average hourly base wage in USD cents (1600 = $16.00/hr). -/
+  /-- High-Wage LVC component hourly base wage in USD cents (Art. 7: ≥ $16.00/hr = 1600 cents/hr). -/
   avgHourlyWageCents : Nat
   deriving DecidableEq, Repr
 
@@ -170,8 +174,9 @@ theorem lvc_one_pct_cliff_light_truck (s : AutoShipment)
   simp [lvcThreshold]
   omega
 
-/-- $0.01/hr Wage Cliff: an average wage of $15.99/hr (1599 cents) triggers the
-    full MFN tariff for any vehicle class. -/
+/-- $0.01/hr High-Wage LVC Component Cliff: if the High-Wage LVC component wage falls to
+    $15.99/hr (1599 cents), that labor fails to qualify toward the Art. 7 LVC component,
+    triggering the MFN tariff when the shipment relies on that component to meet LVC. -/
 theorem wage_one_cent_cliff (s : AutoShipment)
     (hWage : s.avgHourlyWageCents = 1599) :
     applicableTariffBps s = mfnTariffBps s.vehicleClass := by

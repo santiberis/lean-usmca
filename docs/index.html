@@ -979,7 +979,7 @@
 
         <div class="slider-group">
           <div class="slider-header">
-            <div><span class="slider-label">North American Steel</span><span class="slider-threshold">Art. 6 &ge; 70%</span></div>
+            <div><span class="slider-label">North American Steel (Annual Firm Purchases)</span><span class="slider-threshold">Art. 6 &ge; 70%</span></div>
             <span class="slider-value" id="val-steel">70%</span>
           </div>
           <input type="range" id="in-steel" min="40" max="100" step="1" value="70">
@@ -987,7 +987,7 @@
 
         <div class="slider-group">
           <div class="slider-header">
-            <div><span class="slider-label">North American Aluminum</span><span class="slider-threshold">Art. 6 &ge; 70%</span></div>
+            <div><span class="slider-label">North American Aluminum (Annual Firm Purchases)</span><span class="slider-threshold">Art. 6 &ge; 70%</span></div>
             <span class="slider-value" id="val-alum">70%</span>
           </div>
           <input type="range" id="in-alum" min="40" max="100" step="1" value="70">
@@ -1003,7 +1003,7 @@
 
         <div class="slider-group">
           <div class="slider-header">
-            <div><span class="slider-label">High-Wage Assembly Base Wage</span><span class="slider-threshold">Art. 7 &ge; $16.00/hr (1600&cent;)</span></div>
+            <div><span class="slider-label">High-Wage LVC Component Base Wage</span><span class="slider-threshold">Art. 7 &ge; $16.00/hr (1600&cent;)</span></div>
             <span class="slider-value" id="val-wage">$16.00/hr</span>
           </div>
           <input type="range" id="in-wage" min="1400" max="2200" step="1" value="1600">
@@ -1249,13 +1249,13 @@
   <section id="tab-ch23" class="tab-panel">
     <div class="grid-2">
       <div class="card">
-        <h2>Facility-Specific Rapid Response Labor Mechanism (Annex 31-A)</h2>
-        <p class="subtitle">Model covered Mexican facilities, Denial of Rights, 45-day Mexico review, remediation plans, 85-day panel determination, and tiered border remedies.</p>
+        <h2>Facility-Specific Rapid Response Labor Mechanism (Annexes 31-A &amp; 31-B)</h2>
+        <p class="subtitle">Model covered Mexican facilities, Denial of Rights, 45-day Mexico review, remediation plans, 30-day post-verification panel determination (Art. 31-A.8), and Art. 31-A.10.2 remedies.</p>
 
         <div class="presets">
           <button class="preset-btn" data-ch23="remediated">Timely Remediation (Blocked)</button>
-          <button class="preset-btn" data-ch23="offense1">1st Offense (Tariff Suspension)</button>
-          <button class="preset-btn" data-ch23="offense2">2nd Offense (+ Penalties)</button>
+          <button class="preset-btn" data-ch23="offense1">1st Determination (Tariff / Penalty)</button>
+          <button class="preset-btn" data-ch23="offense2">2nd Determination (Tariff / Penalty)</button>
           <button class="preset-btn" data-ch23="offense3">3rd / Repeat (BORDER BLOCK)</button>
           <button class="preset-btn" data-ch23="late46">Late 46-Day Review Escalation</button>
         </div>
@@ -1345,8 +1345,8 @@
         <div class="toggle-card">
           <div class="toggle-row">
             <div>
-              <div class="toggle-title"><span class="toggle-art">85-Day Panel</span>Independent Panel Determines Denial of Rights</div>
-              <div class="toggle-desc">If unresolved after review, independent panel verifies &amp; decides within 85 days (130-day total ceiling).</div>
+              <div class="toggle-title"><span class="toggle-art">Art. 31-A.8 (30d)</span>Independent Panel Determines Denial of Rights</div>
+              <div class="toggle-desc">If unresolved after review, independent panel issues its determination within 30 days after verification (Art. 31-A.8).</div>
             </div>
             <label class="switch">
               <input type="checkbox" id="ch23-panel" checked>
@@ -1384,18 +1384,18 @@
       <div class="grid-2">
         <div class="card">
           <h2>Chapter 31: State-to-State Dispute Settlement &amp; Retaliation Math</h2>
-          <p class="subtitle">Model Art. 31.4 consultations (30&ndash;75d), 5-member panel (Art. 31.9), 150d initial / 30d final report, 45d compliance, and equivalent-effect retaliation cap.</p>
+          <p class="subtitle">Model Art. 31.6.1 consultation floors (&ge;30d perishable / &ge;75d general), 3-or-5 member panel (Art. 31.9.1(a)), 150d initial / 30d final report, 45d compliance, and Art. 31.19 unilateral suspension with optional panel review.</p>
 
           <div class="presets">
             <button class="preset-btn" data-ch31="capped">Over-Retaliation Capped at Harm</button>
             <button class="preset-btn" data-ch31="proportional">Proportional Retaliation</button>
             <button class="preset-btn" data-ch31="complied">45-Day Compliance ($0)</button>
-            <button class="preset-btn" data-ch31="perishable">Perishable Fast-Track (255d max)</button>
+            <button class="preset-btn" data-ch31="perishable">Perishable Floor (&ge;30d Consult)</button>
           </div>
 
           <div class="seg-control">
-            <button class="seg-btn active" id="ch31-cat-general" data-ch31cat="general">General Goods (Consult &le; 75d, Max 300d)</button>
-            <button class="seg-btn" id="ch31-cat-perish" data-ch31cat="perishable">Perishable Goods (Consult &le; 30d, Max 255d)</button>
+            <button class="seg-btn active" id="ch31-cat-general" data-ch31cat="general">General Goods (Consult &ge; 75d Floor)</button>
+            <button class="seg-btn" id="ch31-cat-perish" data-ch31cat="perishable">Perishable Goods (Consult &ge; 30d Floor)</button>
           </div>
 
           <div class="field-row">
@@ -1947,9 +1947,8 @@
     var auth = escalates && c.panelDeterminesDenial;
     var remedy = "none";
     if (auth) {
-      if (c.priorDenials === 0) remedy = "suspendPreferentialTariff";
-      else if (c.priorDenials === 1) remedy = "suspendTariffAndPenalties";
-      else remedy = "blockEntryOfGoods";
+      if (c.priorDenials >= 2) remedy = "blockEntryOfGoods";
+      else remedy = "tariffSuspensionOrMonetaryPenalty";
     }
     return { covered: covered, denial: denial, remediated: remediated, escalates: escalates, auth: auth, remedy: remedy };
   }
@@ -1984,34 +1983,31 @@
       metaEl.textContent = r.remediated
         ? "NO REMEDY — Timely completed remediation (<= 45 days) strictly blocks tariff suspension."
         : (!r.covered ? "NO REMEDY — Facility is outside Annex 31-A covered scope." : (!r.denial ? "NO REMEDY — No Denial of Rights." : "NO REMEDY — Independent panel did not confirm a Denial of Rights."));
-    } else if (r.remedy === "suspendPreferentialTariff") {
+    } else if (r.remedy === "tariffSuspensionOrMonetaryPenalty") {
       hero.className = "tariff-hero warn";
-      metaEl.textContent = "TIER 1 REMEDY (1st Offense) — Suspension of USMCA preferential tariff treatment on facility exports.";
-    } else if (r.remedy === "suspendTariffAndPenalties") {
-      hero.className = "tariff-hero warn";
-      metaEl.textContent = "TIER 2 REMEDY (2nd Offense) — Suspension of preferential tariffs PLUS monetary penalties.";
+      metaEl.textContent = "ART. 31-A.10.2 REMEDY (Prior Denials: " + c.priorDenials + ") — Suspension of USMCA preferential tariff treatment OR monetary penalties (available from 1st determination; border block requires >= 2 prior determinations).";
     } else {
       hero.className = "tariff-hero danger";
-      metaEl.textContent = "TIER 3 REMEDY (3rd / Repeat Offense) — FULL BLOCK OF ENTRY OF GOODS AT U.S. BORDER!";
+      metaEl.textContent = "REPEAT OFFENSE REMEDY (>= 2 Prior Determinations) — DENIAL OF ENTRY OF GOODS AT BORDER (Art. 31-A.10.2).";
     }
 
     renderPillRows(document.getElementById("ch23-checks"), [
       { label: "Covered Mexican Priority Facility (Art. 31-A.15)", cls: r.covered ? "info" : "pass", tag: r.covered ? "COVERED" : "EXEMPT" },
       { label: "Denial of Rights (FOA / Collective Bargaining)", cls: r.denial ? "fail" : "pass", tag: r.denial ? "DENIAL" : "NONE" },
       { label: "Timely Remediation (<= 45d Review Window)", cls: r.remediated ? "pass" : "fail", tag: r.remediated ? "REMEDIATED" : (c.mexicoReviewDays > 45 ? "LATE (>45d)" : "UNREMEDIATED") },
-      { label: "Escalates to 85-Day Panel (Max 130d Total)", cls: r.escalates ? "warn" : "pass", tag: r.escalates ? "ESCALATED" : "CLOSED" }
+      { label: "Escalates to 30-Day Post-Verification Panel (Art. 31-A.8)", cls: r.escalates ? "warn" : "pass", tag: r.escalates ? "ESCALATED" : "CLOSED" }
     ]);
 
     var thms = [
-      { name: "Usmca.Chapter23.statutory_rrm_timeline_exact", desc: "45-day Mexico review + 85-day panel determination = 130-day statutory RRM ceiling.", kind: "" },
+      { name: "Usmca.Chapter23.statutory_rrm_timeline_exact", desc: "45-day Mexico review (Art. 31-A.4.2) + 30-day post-verification panel determination (Art. 31-A.8) = 75 core days.", kind: "" },
       { name: "Usmca.Chapter23.remedy_severity_monotone_in_priors", desc: "Increasing priorDenials never decreases RRM remedy severity.", kind: "" }
     ];
     if (r.remediated) thms.push({ name: "Usmca.Chapter23.timely_remediation_blocks_suspension", desc: "Timely completed remediation strictly forces rrmRemedy c = .none.", kind: "safe" });
-    if (!r.covered) thms.push({ name: "Usmca.Chapter23.non_covered_facility_immune", desc: "Non-covered facilities cannot be sanctioned under Annex 31-A.", kind: "safe" });
+    if (!r.covered) thms.push({ name: "Usmca.Chapter23.non_covered_facility_immune", desc: "Non-covered facilities cannot be sanctioned under Annex 31-A / 31-B.", kind: "safe" });
     if (!r.denial) thms.push({ name: "Usmca.Chapter23.no_denial_of_rights_no_remedy", desc: "Without a Denial of Rights, rrmRemedy c = .none.", kind: "safe" });
     if (r.covered && r.denial && c.mexicoReviewDays > 45) thms.push({ name: "Usmca.Chapter23.late_review_escalates_to_panel", desc: "Exceeding Mexico's 45-day review window defeats timely remediation and escalates to panel.", kind: "cliff" });
-    if (r.remedy === "suspendPreferentialTariff") thms.push({ name: "Usmca.Chapter23.first_offense_suspends_tariff_only", desc: "1st un-remediated offense suspends preferential tariffs only (not border blocking).", kind: "cliff" });
-    if (r.remedy === "suspendTariffAndPenalties") thms.push({ name: "Usmca.Chapter23.second_offense_adds_penalties", desc: "2nd un-remediated offense escalates to tariff suspension + monetary penalties.", kind: "cliff" });
+    if (r.remedy === "tariffSuspensionOrMonetaryPenalty" && c.priorDenials === 0) thms.push({ name: "Usmca.Chapter23.first_offense_tariff_or_penalty_only", desc: "1st determination authorizes tariff suspension or monetary penalties (Art. 31-A.10.2), not border blocking.", kind: "cliff" });
+    if (r.remedy === "tariffSuspensionOrMonetaryPenalty" && c.priorDenials === 1) thms.push({ name: "Usmca.Chapter23.second_offense_still_no_border_block", desc: "2nd determination still authorizes tariff suspension or monetary penalties without border blocking.", kind: "cliff" });
     if (r.remedy === "blockEntryOfGoods") {
       thms.push({ name: "Usmca.Chapter23.repeat_offense_unlocks_border_block", desc: "Repeat offense (priorDenials >= 2) unlocks full .blockEntryOfGoods at the border.", kind: "cliff" });
       thms.push({ name: "Usmca.Chapter23.border_block_iff_repeat_unremediated", desc: "rrmRemedy c = .blockEntryOfGoods <-> (remedyAuthorized c /\\ priorDenials >= 2).", kind: "cliff" });
@@ -2080,10 +2076,12 @@
     document.getElementById("ch31-breach").checked = d.panelFoundBreach;
     document.getElementById("ch31-complied").checked = d.compliedWithin45Days;
 
-    var maxConsult = d.goodsCategory === "perishable" ? 30 : 75;
-    var totalDays = d.consultationDays + d.initialReportDays + d.finalReportDays + d.complianceWindowDays;
-    var validTimeline = d.consultationDays >= 30 && d.consultationDays <= maxConsult && d.initialReportDays <= 150 && d.finalReportDays <= 30 && d.complianceWindowDays <= 45;
-    var unlocked = d.panelMembers === 5 && d.panelFoundBreach && !d.compliedWithin45Days;
+    var minConsult = d.goodsCategory === "perishable" ? 30 : 75;
+    var panelPhase = d.initialReportDays + d.finalReportDays + d.complianceWindowDays;
+    var totalDays = d.consultationDays + panelPhase;
+    var validTimeline = d.consultationDays >= minConsult && d.initialReportDays <= 150 && d.finalReportDays <= 30 && d.complianceWindowDays <= 45;
+    var validPanel = d.panelMembers === 3 || d.panelMembers === 5;
+    var unlocked = validPanel && d.panelFoundBreach && !d.compliedWithin45Days;
     var authorized = unlocked ? Math.min(d.proposedRetaliationUSD, d.nullificationImpairmentUSD) : 0;
     var capped = unlocked && d.proposedRetaliationUSD > d.nullificationImpairmentUSD;
 
@@ -2096,33 +2094,33 @@
       hero.className = "tariff-hero ok";
       metaEl.textContent = d.compliedWithin45Days
         ? "NO RETALIATION — Responding Party complied within the 45-day compliance window."
-        : (d.panelMembers !== 5 ? "NO RETALIATION — Art. 31.9 requires a valid 5-member panel." : (!d.panelFoundBreach ? "NO RETALIATION — Panel found no treaty breach." : "NO RETALIATION — Harm or proposed amount is $0."));
+        : (!validPanel ? "NO RETALIATION — Art. 31.9.1(a) requires a valid 3- or 5-member panel." : (!d.panelFoundBreach ? "NO RETALIATION — Panel found no treaty breach." : "NO RETALIATION — Harm or proposed amount is $0."));
     } else if (capped) {
       hero.className = "tariff-hero warn";
-      metaEl.textContent = "EQUIVALENT-EFFECT CAP APPLIED — Proposed $" + d.proposedRetaliationUSD + "M capped strictly at $" + d.nullificationImpairmentUSD + "M harm.";
+      metaEl.textContent = "ART. 31.19.3 PANEL REVIEW CAP — Proposed $" + d.proposedRetaliationUSD + "M capped strictly at $" + d.nullificationImpairmentUSD + "M harm.";
     } else {
       hero.className = "tariff-hero danger";
       metaEl.textContent = "PROPORTIONAL RETALIATION AUTHORIZED — $" + authorized + "M <= $" + d.nullificationImpairmentUSD + "M nullification/impairment.";
     }
 
     renderPillRows(document.getElementById("ch31-checks"), [
-      { label: "Art. 31.9 Five-Member Panel (" + d.panelMembers + " / 5)", cls: d.panelMembers === 5 ? "pass" : "fail", tag: d.panelMembers === 5 ? "VALID (5)" : "INVALID" },
-      { label: "Total Statutory Timeline (" + totalDays + " days)", cls: validTimeline ? "pass" : "warn", tag: validTimeline ? (d.goodsCategory === "perishable" ? "<= 255d MAX" : "<= 300d MAX") : "OUT OF BOUNDS" },
-      { label: "Art. 31.19 Proportionality Cap (Auth <= Harm)", cls: "pass", tag: "$" + authorized + "M <= $" + d.nullificationImpairmentUSD + "M" }
+      { label: "Art. 31.9.1(a) Panel Size (" + d.panelMembers + " — 3 or 5 valid)", cls: validPanel ? "pass" : "fail", tag: validPanel ? "VALID (" + d.panelMembers + ")" : "INVALID" },
+      { label: "Art. 31.6.1 Consult Floor & Panel Phase (" + d.consultationDays + "d + " + panelPhase + "d)", cls: validTimeline ? "pass" : "warn", tag: validTimeline ? ">=" + minConsult + "d FLOOR · <=225d PANEL" : "OUT OF BOUNDS" },
+      { label: "Art. 31.19.3 Proportionality Cap (Auth <= Harm)", cls: "pass", tag: "$" + authorized + "M <= $" + d.nullificationImpairmentUSD + "M" }
     ]);
 
     var thms = [
-      { name: "Usmca.Chapter31.retaliation_bounded_by_harm", desc: "authorizedRetaliationUSD d <= nullificationImpairmentUSD (holds unconditionally).", kind: "safe" }
+      { name: "Usmca.Chapter31.retaliation_bounded_by_harm", desc: "Under Art. 31.19.3 panel review, authorizedRetaliationUSD d <= nullificationImpairmentUSD.", kind: "safe" }
     ];
     if (validTimeline) {
-      thms.push({ name: "Usmca.Chapter31.total_dispute_timeline_bounds", desc: "30 <= totalDisputeDays d <= 300 (currently " + totalDays + " days).", kind: "safe" });
+      thms.push({ name: "Usmca.Chapter31.statutory_consultation_floor_and_panel_cap", desc: "Consultation meets Art. 31.6.1 floor (>=" + minConsult + "d) and panel+compliance phase <= 225d (currently " + panelPhase + "d).", kind: "safe" });
       if (d.goodsCategory === "perishable") {
-        thms.push({ name: "Usmca.Chapter31.perishable_goods_max_timeline_255", desc: "Perishable goods fast-track caps total dispute duration at 255 days (45d faster).", kind: "safe" });
+        thms.push({ name: "Usmca.Chapter31.perishable_goods_consultation_floor_30", desc: "Perishable goods allow panel request after 30 days (45d shorter than 75d general floor).", kind: "safe" });
       }
     }
     if (d.compliedWithin45Days) thms.push({ name: "Usmca.Chapter31.retaliation_zero_if_compliant", desc: "Timely compliance within 45 days forces authorizedRetaliationUSD d = 0.", kind: "safe" });
     if (!d.panelFoundBreach) thms.push({ name: "Usmca.Chapter31.retaliation_zero_if_no_breach", desc: "No panel breach finding forces authorizedRetaliationUSD d = 0.", kind: "safe" });
-    if (d.panelMembers !== 5) thms.push({ name: "Usmca.Chapter31.retaliation_zero_if_invalid_panel", desc: "Panel size != 5 cannot authorize retaliatory suspension of benefits.", kind: "cliff" });
+    if (!validPanel) thms.push({ name: "Usmca.Chapter31.retaliation_zero_if_invalid_panel", desc: "Panel size other than 3 or 5 (Art. 31.9.1(a)) cannot authorize suspension of benefits.", kind: "cliff" });
     if (capped) thms.push({ name: "Usmca.Chapter31.excessive_retaliation_capped_at_harm", desc: "Proposed retaliation exceeding harm is capped strictly at nullificationImpairmentUSD.", kind: "cliff" });
     else if (unlocked && authorized > 0) thms.push({ name: "Usmca.Chapter31.proposed_within_harm_fully_authorized", desc: "Proposed retaliation <= harm is authorized in full.", kind: "cliff" });
     renderTheorems(document.getElementById("ch31-theorems"), thms);
